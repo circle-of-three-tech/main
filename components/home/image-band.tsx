@@ -33,7 +33,7 @@ export function ImageBand() {
 
   return (
     <section ref={ref} aria-labelledby="base-heading" className="relative h-[260vh]">
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="on-dark sticky top-0 h-screen overflow-hidden bg-band">
         <motion.div className="on-photo absolute inset-0" style={{ clipPath: reduce ? "none" : clipPath }}>
           <motion.div className="absolute inset-0" style={{ scale: reduce ? 1 : imgScale }}>
             <Image src={city.src} alt={city.alt} fill placeholder="blur" sizes="100vw" className="object-cover" />

@@ -51,11 +51,11 @@ function ServiceCard({ s, i, className }: { s: Service; i: number; className?: s
         <p className="mt-4 max-w-sm leading-relaxed text-muted">{s.tagline}</p>
       </div>
       <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 rounded-full bg-black/35 py-2.5 pl-4 pr-3 text-sm font-semibold backdrop-blur-md">
+        <span className="inline-flex items-center gap-2 rounded-full bg-black/60 py-2.5 pl-4 pr-3 text-sm font-semibold backdrop-blur-md">
           Explore service
           <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" aria-hidden />
         </span>
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/35 backdrop-blur-md transition-colors duration-500 group-hover:bg-white group-hover:text-ink">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/60 backdrop-blur-md transition-colors duration-500 group-hover:bg-white group-hover:text-ink">
           <ServiceIcon name={s.icon} className="h-5 w-5" />
         </span>
       </div>

@@ -112,7 +112,13 @@ export async function SiteFooter() {
           <p>
             © {currentYear} {site.name}
           </p>
-          <p>Lagos · Working with teams worldwide</p>
+          <div className="flex items-center gap-6">
+            <p>Lagos · Working with teams worldwide</p>
+            {/* /dashboard sends signed-out visitors to the login page; crawlers are kept out by robots.ts. */}
+            <Link href="/dashboard" rel="nofollow" prefetch={false} className="link-draw transition-colors hover:text-fg">
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

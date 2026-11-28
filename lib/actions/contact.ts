@@ -39,7 +39,8 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
 }
 
 async function notify(data: z.infer<typeof schema>) {
-  const team = process.env.CONTACT_NOTIFY_EMAIL || (await getSettings()).email;
+  // Enquiries go to the contact email set in Dashboard → Settings (the same address shown on the site).
+  const team = (await getSettings()).email;
   const firstName = data.name.split(/\s+/)[0];
   const details = [
     ["Name", data.name],

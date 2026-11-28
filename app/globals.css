@@ -29,7 +29,7 @@
   --spark-ink: #ffffff;
   --sunset: linear-gradient(135deg, #ffb36b, #ff5a36);
   --orbit: linear-gradient(135deg, #9ff3e4, #2cc9b2 45%, #0d8f82);
-  --silver: linear-gradient(180deg, #4a4a4a 0%, #8f8f8f 55%, #c4c4c4 100%);
+  --silver: linear-gradient(180deg, #1c1c1c 0%, #3f3f3f 55%, #6b6b6b 100%); /* ends at 3.9:1 on canvas */
   --fg: #121212;
   --muted: #5a5a5a; /* 5.4:1 on canvas */
   --line: rgb(18 18 18 / 0.09);
@@ -48,8 +48,8 @@
   --band-fg: #f2f2f2;
   --band-muted: rgb(242 242 242 / 0.66);
   /* Tonal card fills, after brushed steel, mist and graphite. Text on them uses `.on-dark`. */
-  --tone-steel: linear-gradient(180deg, #3c5f86 0%, #6f8eab 48%, #c6d1db 100%);
-  --tone-mist: linear-gradient(180deg, #67696e 0%, #9c9da1 50%, #dcdcdc 100%);
+  --tone-steel: linear-gradient(180deg, #2c4a70 0%, #54779c 50%, #c6d1db 100%);
+  --tone-mist: linear-gradient(180deg, #424448 0%, #707277 50%, #c9cacd 100%);
   --tone-graphite: linear-gradient(180deg, #0d0e10 0%, #171a1f 55%, #262c35 100%);
   --label-font: var(--font-code);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -156,7 +156,7 @@ html:has(.studio) {
 .on-photo,
 .on-dark {
   --fg: #f4f4f4;
-  --muted: rgb(244 244 244 / 0.74);
+  --muted: rgb(244 244 244 / 0.92);
   --ink: #121212;
   --cyan: #5ee6cf;
   --cyan-strong: #8ff0df;
@@ -171,6 +171,8 @@ html:has(.studio) {
   --cyan-soft: rgb(255 255 255 / 0.12);
   --grid-line: rgb(255 255 255 / 0.06);
   --shadow: rgb(0 0 0 / 0.5);
+  /* Re-resolve the inherited text colour, or children keep the page's dark ink. */
+  color: var(--fg);
 }
 
 /* ---------- Base ---------- */
@@ -266,7 +268,7 @@ p {
 /* Second clause of a headline: same face, lighter, in a brushed-silver fade ("Nigerian software, *engineered*…"). */
 @utility text-highlight {
   font-weight: 300;
-  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 62%, transparent), color-mix(in oklab, var(--fg) 34%, transparent));
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 76%, var(--ink)), color-mix(in oklab, var(--fg) 56%, var(--ink))); /* >=3.5:1 at the light end */
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -276,7 +278,7 @@ p {
 /* Outlined display text. */
 @utility text-outline {
   color: transparent;
-  -webkit-text-stroke: 1.2px color-mix(in oklab, var(--fg) 30%, transparent);
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--fg) 62%, var(--ink));
 }
 /* Home headline: each line a step lighter, so the whole block fades from graphite to silver (min ~3:1 at display size). */
 .silver-a,
