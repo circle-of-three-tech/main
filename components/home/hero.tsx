@@ -45,7 +45,7 @@ export function Hero({ services }: { services: Service[] }) {
             className="!-mb-[0.2em] !pb-[0.2em]"
             lines={[
               <span key="a" className="silver-a">
-                Software,
+                Software
               </span>,
               <span key="b" className="silver-b">
                 engineered for
