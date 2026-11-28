@@ -33,7 +33,7 @@ export default async function BlogPage() {
           },
         ]}
       />
-      <PageHero label="Insights" title="Insights on software, AI and building for Africa." image={photo("laptopGlow")} intro="Practical writing on software engineering, AI, product design and building technology for African markets." />
+      <PageHero label="Insights" title="Insights on software, AI and building for Africa." highlight={["for", "Africa."]} image={photo("laptopGlow")} intro="Practical writing on software engineering, AI, product design and building technology for African markets." />
       <section className="container-x section-y">
         <BlogExplorer posts={posts.map((p) => ({ ...p, author: undefined }))} />
       </section>

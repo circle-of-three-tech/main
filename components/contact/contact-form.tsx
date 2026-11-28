@@ -51,7 +51,7 @@ export function ContactForm({ services }: { services: string[] }) {
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok/15 text-ok">
             <Check className="h-7 w-7" />
           </span>
-          <h2 className="mt-6 font-display text-2xl font-semibold">Thank you. Your message has been sent.</h2>
+          <h2 className="mt-6 font-display text-2xl font-medium">Thank you. Your message has been sent.</h2>
           <p className="mt-3 max-w-sm text-muted">{state.message ?? "Thanks! We'll be in touch shortly."}</p>
         </motion.div>
       ) : (

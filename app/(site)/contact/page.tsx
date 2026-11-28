@@ -28,7 +28,7 @@ export default async function ContactPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Contact", path: "/contact" }])} />
-      <PageHero label="Contact" title="Let's talk about your project." image={photo("lagos")} intro="Tell us about your idea, challenge or product. A senior member of our team will reply within one business day.">
+      <PageHero label="Contact" title="Let's talk about your project." highlight={["your", "project."]} image={photo("lagos")} intro="Tell us about your idea, challenge or product. A senior member of our team will reply within one business day.">
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={`mailto:${settings.email}`} className={buttonClass("primary")}>
             <Mail className="h-4 w-4" aria-hidden />

@@ -2,31 +2,80 @@
 
 /*
  * Co3 design tokens (see design-system/co3/MASTER.md).
- * Token names are kept stable for the dashboard; values define the warm-ivory, near-monochrome "Lumio" palette with a
- * sunset (pink-to-orange) accent ("cyan" is the legacy name for the primary, "spark"/"violet" for the accent).
+ *
+ * `:root` is the public site's "Alloy" theme: a pale machined-grey canvas, near-black type, grouped pill navigation,
+ * thin display type that fades to silver, and large rounded cards in steel, mist and graphite tones. The logo's teal
+ * survives as a small, deliberate accent. The dashboard opts into its own light theme with `.studio`.
+ * Token names are legacy and kept stable for the dashboard ("cyan" is the accent, "spark"/"violet" the warm accent).
  */
 :root {
-  --ink: #faf9f5; /* page background: warm ivory */
-  --indigo: #f0efeb; /* soft panel / alternate section background */
-  --surface: #fffdf8; /* cards */
-  --circuit: #e9e8e4; /* secondary fills */
-  --hero-fade: var(--indigo); /* colour the hero dissolves into (immune to .on-photo token flips) */
-  --cyan: #181818; /* primary: near-black */
-  --cyan-strong: #000000; /* primary hover */
-  --cyan-soft: #e9e8e4; /* primary tint (icon chips, selections) */
-  --sky: #14b8a6; /* logo ring only */
+  --ink: #e4e4e4; /* page background */
+  --indigo: #d9d9d9; /* pill / alternate panel */
+  --surface: #dbdbdb; /* cards */
+  --circuit: #cdcdcd; /* secondary fills, active pill */
+  --hero-fade: var(--ink);
+  --cyan: #086b5f; /* accent: deep Co3 teal (5:1 on the canvas) */
+  --cyan-strong: #05554b;
+  --cyan-soft: rgb(8 107 95 / 0.12);
+  --sky: #14b8a6;
   --sky-light: #7eeedb;
-  --mark-top: #9ff3e4; /* logo faces: lit top, mid left, deep right */
+  --mark-top: #9ff3e4;
   --mark-mid: #2cc9b2;
   --mark-deep: #0d8f82;
-  --accent-ink: #faf9f5; /* text on primary */
-  --violet: #c7321f; /* sunset accent as text (AA on ivory) */
+  --accent-ink: #ffffff; /* text on teal */
+  --violet: #a63c1a; /* warm accent as text (AA on canvas) */
+  --violet-soft: #a63c1a;
+  --spark: #e0582f;
+  --spark-ink: #ffffff;
+  --sunset: linear-gradient(135deg, #ffb36b, #ff5a36);
+  --orbit: linear-gradient(135deg, #9ff3e4, #2cc9b2 45%, #0d8f82);
+  --silver: linear-gradient(180deg, #4a4a4a 0%, #8f8f8f 55%, #c4c4c4 100%);
+  --fg: #121212;
+  --muted: #5a5a5a; /* 5.4:1 on canvas */
+  --line: rgb(18 18 18 / 0.09);
+  --line-strong: rgb(18 18 18 / 0.18);
+  --grid-line: rgb(18 18 18 / 0.05);
+  --danger: #b4232f;
+  --warn: #8a5300;
+  --ok: #0a7d5c;
+  --glow: rgb(8 107 95 / 0.22);
+  --shadow: rgb(0 0 0 / 0.12);
+  --trace: #c9c9c9;
+  --glass: rgb(208 208 208 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.35);
+  --scrim: rgb(228 228 228 / 0.86);
+  --band: #141619;
+  --band-fg: #f2f2f2;
+  --band-muted: rgb(242 242 242 / 0.66);
+  /* Tonal card fills, after brushed steel, mist and graphite. Text on them uses `.on-dark`. */
+  --tone-steel: linear-gradient(180deg, #3c5f86 0%, #6f8eab 48%, #c6d1db 100%);
+  --tone-mist: linear-gradient(180deg, #67696e 0%, #9c9da1 50%, #dcdcdc 100%);
+  --tone-graphite: linear-gradient(180deg, #0d0e10 0%, #171a1f 55%, #262c35 100%);
+  --label-font: var(--font-code);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-circ: cubic-bezier(0.85, 0, 0.15, 1);
+  --iris-x: 50vw;
+  --iris-y: 50vh;
+  --iris-r: 150vmax;
+  color-scheme: light;
+}
+
+/* Dashboard: the original warm-ivory light theme. */
+.studio {
+  --ink: #faf9f5;
+  --indigo: #f0efeb;
+  --surface: #fffdf8;
+  --circuit: #e9e8e4;
+  --cyan: #181818;
+  --cyan-strong: #000000;
+  --cyan-soft: #e9e8e4;
+  --accent-ink: #faf9f5;
+  --violet: #c7321f;
   --violet-soft: #c7321f;
-  --spark: #ff4b2b; /* sunset accent fill (decorative) */
-  --spark-ink: #1a0b06;
-  --sunset: linear-gradient(135deg, #ff416c, #ff4b2b); /* signature accent gradient */
+  --spark: #ff4b2b;
+  --sunset: linear-gradient(135deg, #ff416c, #ff4b2b);
   --fg: #1b1b1b;
-  --muted: #6b675f; /* 5.3:1 on ivory */
+  --muted: #6b675f;
   --line: rgb(27 27 27 / 0.08);
   --line-strong: rgb(27 27 27 / 0.16);
   --grid-line: rgb(27 27 27 / 0.05);
@@ -37,14 +86,27 @@
   --shadow: rgb(27 27 27 / 0.08);
   --trace: #d9d7d0;
   --glass: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.6);
   --scrim: rgb(250 249 245 / 0.86);
-  --grain: 0;
-  --band: #151515; /* deep black band (footer, photo overlays) */
+  --band: #151515;
   --band-fg: #faf9f5;
   --band-muted: rgb(250 249 245 / 0.62);
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --iris-x: 50%;
-  --iris-y: 50%;
+  --label-font: var(--font-sans);
+  color-scheme: light;
+  color: var(--fg);
+  background: var(--ink);
+}
+/* Inside the light dashboard, dark bands flip the primary to ivory. */
+.studio .on-photo,
+.studio .on-dark {
+  --cyan: #faf9f5;
+  --cyan-strong: #ffffff;
+  --accent-ink: #151515;
+  --violet: #ff8a73;
+  --mark-top: #c6fbf1;
+}
+html:has(.studio) {
+  --ink: #faf9f5;
   color-scheme: light;
 }
 
@@ -75,13 +137,13 @@
   --color-violet-soft: var(--violet-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  /* `font-mono` was used for decorative HUD labels; it now resolves to the UI sans. Real code uses --font-code. */
-  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
+  /* `font-mono` is used for small technical labels; real code uses `font-code`. */
+  --font-mono: var(--font-code-face), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-code: var(--font-code-face), ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease-expo: var(--ease-out-expo);
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-spin-slow: spin 24s linear infinite;
-  --animate-pulse-line: pulse-line 3s var(--ease-out-expo) infinite;
 }
 
 @keyframes marquee {
@@ -89,36 +151,25 @@
     transform: translateX(-50%);
   }
 }
-@keyframes pulse-line {
-  0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
 
-/* Subtree on a photo or the black band (hero frame, service cards, footer): tokens flip to light-on-dark. */
+/* Subtree on a photo, a tonal card or a dark band: light-on-dark tokens. */
 .on-photo,
 .on-dark {
-  --fg: #faf9f5;
-  --muted: rgb(250 249 245 / 0.66);
+  --fg: #f4f4f4;
+  --muted: rgb(244 244 244 / 0.74);
+  --ink: #121212;
+  --cyan: #5ee6cf;
+  --cyan-strong: #8ff0df;
+  --accent-ink: #03120f;
+  --silver: linear-gradient(180deg, #f4f4f4 0%, #a3a6ab 60%, #50555d 100%);
+  --glass: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.18);
   --line: rgb(255 255 255 / 0.12);
   --line-strong: rgb(255 255 255 / 0.24);
   --surface: rgb(255 255 255 / 0.06);
   --indigo: rgb(255 255 255 / 0.08);
-  --cyan: #faf9f5;
-  --cyan-strong: #ffffff;
   --cyan-soft: rgb(255 255 255 / 0.12);
-  --accent-ink: #151515;
-  --violet: #ff8a73;
   --grid-line: rgb(255 255 255 / 0.06);
-  --mark-top: #c6fbf1;
   --shadow: rgb(0 0 0 / 0.5);
 }
 
@@ -135,10 +186,11 @@ body {
   font-feature-settings: "cv11", "ss01";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 ::selection {
-  background: color-mix(in srgb, var(--cyan) 22%, transparent);
-  color: var(--fg);
+  background: var(--cyan);
+  color: var(--accent-ink);
 }
 :focus-visible {
   outline: 2px solid var(--cyan);
@@ -154,65 +206,163 @@ p {
   text-wrap: pretty;
 }
 
+/* Film grain over the public site (fixed, never intercepts input). */
+.orbit-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-3%, 2%);
+  }
+  40% {
+    transform: translate(2%, -4%);
+  }
+  60% {
+    transform: translate(-4%, -1%);
+  }
+  80% {
+    transform: translate(3%, 3%);
+  }
+}
+
 /* ---------- Utilities ---------- */
-/* Frosted glass layer: translucent white over ivory or photos, with a soft charcoal-tinted shadow. */
+/* Pill group (header, filters): a recessed grey capsule that frosts whatever scrolls beneath it. */
 @utility glass {
   background: var(--glass);
-  border: 1px solid rgb(255 255 255 / 0.6);
-  box-shadow: 0 12px 40px rgb(27 27 27 / 0.08);
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
-/* Dark frosted glass for chips and rails sitting on photos. */
 @utility glass-dark {
-  background: rgb(10 10 10 / 0.38);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: rgb(6 8 9 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
-/* Signature sunset gradient (indicators, dots, small icon chips). */
 @utility bg-sunset {
   background-image: var(--sunset);
 }
-/* Second, quieter tone inside a headline ("Three disciplines. One accountable team."). */
+@utility bg-orbit {
+  background-image: var(--orbit);
+}
+/* Silver display text that fades downwards (oversized headlines, the footer wordmark). */
+@utility text-orbit {
+  background-image: var(--silver);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Second clause of a headline: same face, lighter, in a brushed-silver fade ("Nigerian software, *engineered*…"). */
 @utility text-highlight {
-  color: color-mix(in srgb, var(--fg) 55%, var(--ink)); /* ~3.7:1, large display text only */
+  font-weight: 300;
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 62%, transparent), color-mix(in oklab, var(--fg) 34%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.04em;
+  padding-bottom: 0.06em;
+}
+/* Outlined display text. */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.2px color-mix(in oklab, var(--fg) 30%, transparent);
+}
+/* Home headline: each line a step lighter, so the whole block fades from graphite to silver (min ~3:1 at display size). */
+.silver-a,
+.silver-b,
+.silver-c {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
+}
+.silver-a {
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 86%, var(--ink)), color-mix(in oklab, var(--fg) 70%, var(--ink)));
+}
+.silver-b {
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 70%, var(--ink)), color-mix(in oklab, var(--fg) 56%, var(--ink)));
+}
+.silver-c {
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 56%, var(--ink)), color-mix(in oklab, var(--fg) 44%, var(--ink)));
+}
+/* Line-drawn orbit behind the home headline: it flashes in like a technical drawing, then settles back. */
+.blueprint {
+  animation: blueprint 2.6s var(--ease-out-expo) both;
+}
+@keyframes blueprint {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  30% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+/* Tonal card fills (see --tone-*). */
+@utility tone-steel {
+  background-image: var(--tone-steel);
+}
+@utility tone-mist {
+  background-image: var(--tone-mist);
+}
+@utility tone-graphite {
+  background-image: var(--tone-graphite);
 }
 @utility scrim {
   background: var(--scrim);
 }
-/* Eyebrow / small label: 12px uppercase with a sunset dot. */
+/* Eyebrow: small monospaced uppercase label with a pulsing teal node. */
 @utility hud-label {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  gap: 0.65rem;
+  font-family: var(--label-font);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
   &::before {
     content: "";
-    width: 0.4rem;
-    height: 0.4rem;
+    flex: none;
+    width: 0.42rem;
+    height: 0.42rem;
     border-radius: 9999px;
-    background: var(--sunset);
+    background: var(--cyan);
+    box-shadow: 0 0 0 3px var(--cyan-soft);
   }
 }
 @utility container-x {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1440px;
   margin-inline: auto;
   padding-inline: 1rem;
   @media (width >= 768px) {
     padding-inline: 2.5rem;
   }
+  @media (width >= 1280px) {
+    padding-inline: 3.5rem;
+  }
 }
 @utility section-y {
-  padding-block: 5.5rem;
+  padding-block: 6rem;
   @media (width >= 768px) {
-    padding-block: 8.5rem;
+    padding-block: 9rem;
   }
 }
 
@@ -227,58 +377,85 @@ p {
   content: none;
 }
 
-/* ---------- Page transitions: a short, quiet cross-fade ---------- */
+/* ---------- Page transitions: a circular iris that opens from the clicked point ---------- */
+/* IrisTracker (components/motion/iris.tsx) sets --iris-x/-y/-r on <html> before each navigation. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 180ms;
+  animation-duration: 300ms;
+}
+::view-transition-group(.iris) {
+  animation-duration: 820ms;
 }
 ::view-transition-old(.iris) {
-  animation: page-out 160ms ease-out both;
+  animation: iris-recede 820ms var(--ease-in-out-circ) both;
 }
 ::view-transition-new(.iris) {
-  animation: page-in 260ms var(--ease-out-expo) both;
+  animation: iris-open 820ms var(--ease-in-out-circ) both;
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes page-in {
+@keyframes iris-open {
   from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(8px);
+    clip-path: circle(0px at var(--iris-x) var(--iris-y));
   }
+  to {
+    clip-path: circle(var(--iris-r) at var(--iris-x) var(--iris-y));
+  }
+}
+@keyframes iris-recede {
+  to {
+    opacity: 0.25;
+    filter: blur(6px);
+  }
+}
+/* The header and progress ring stay put above the iris. */
+::view-transition-group(site-chrome),
+::view-transition-group(site-progress) {
+  animation: none;
+}
+::view-transition-old(site-chrome),
+::view-transition-old(site-progress) {
+  display: none;
+}
+::view-transition-new(site-chrome),
+::view-transition-new(site-progress) {
+  animation: none;
 }
 ::view-transition-group(.morph) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-out-expo);
+  animation-duration: 640ms;
+  animation-timing-function: var(--ease-in-out-circ);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  40% {
+    filter: blur(4px);
+  }
 }
 
 /* ---------- Long-form article typography ---------- */
 .prose-co3 {
-  color: color-mix(in srgb, var(--fg) 82%, var(--ink));
+  color: color-mix(in srgb, var(--fg) 80%, var(--ink));
   font-size: 1.0625rem;
-  line-height: 1.75;
+  line-height: 1.8;
 }
 .prose-co3 > * + * {
   margin-top: 1.2em;
 }
 .prose-co3 h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: var(--fg);
   margin-top: 2em;
-  line-height: 1.25;
+  line-height: 1.2;
   scroll-margin-top: 7rem;
 }
 .prose-co3 h3 {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--fg);
   margin-top: 1.7em;
   scroll-margin-top: 7rem;
@@ -304,18 +481,27 @@ p {
   list-style: disc;
 }
 .prose-co3 ul > li::marker {
-  color: var(--muted);
+  color: var(--cyan);
 }
 .prose-co3 ol {
   list-style: decimal;
+}
+.prose-co3 ol > li::marker {
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.85em;
 }
 .prose-co3 li + li {
   margin-top: 0.45em;
 }
 .prose-co3 blockquote {
-  border-left: 2px solid var(--line-strong);
+  border-left: 2px solid var(--cyan);
   padding-left: 1.2em;
   color: var(--fg);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 1.3em;
+  line-height: 1.5;
 }
 .prose-co3 code {
   font-family: var(--font-code);
@@ -329,7 +515,7 @@ p {
   background: var(--indigo);
   border: 1px solid var(--line);
   padding: 1.1em 1.2em;
-  border-radius: 10px;
+  border-radius: 14px;
   overflow-x: auto;
 }
 .prose-co3 pre code {
@@ -338,30 +524,13 @@ p {
   padding: 0;
 }
 .prose-co3 img {
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid var(--line);
 }
 
-/* ---------- Reduced motion ---------- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
-/* Hero copy: pure opacity fade, staggered with animation-delay. Text is in the HTML from the start (crawlable). */
+/* ---------- Above-the-fold CSS motion (starts at first paint, no JS; text is in the HTML for crawlers) ---------- */
 .hero-fade {
-  animation: hero-fade 1.1s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  animation: hero-fade 1.1s var(--ease-out-expo) both;
 }
 @keyframes hero-fade {
   from {
@@ -369,9 +538,37 @@ p {
     filter: blur(10px);
   }
 }
-/* Slow zoom on the active hero slide */
+.rise-word,
+.rise-in {
+  animation: rise-in 0.9s var(--ease-out-expo) both;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* Masked line rise: each line slides up from behind its own clip. */
+.mask-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask-line > span {
+  display: block;
+  animation: mask-rise 1.15s var(--ease-out-expo) both;
+}
+@keyframes mask-rise {
+  from {
+    transform: translateY(110%) rotate(2deg);
+  }
+}
 .ken-burns {
   animation: ken-burns 7s ease-out both;
+}
+.ken-burns-slow {
+  animation: ken-burns 9s ease-out both;
 }
 @keyframes ken-burns {
   from {
@@ -381,32 +578,6 @@ p {
     transform: scale(1);
   }
 }
-/* Carousel progress bar fill */
-.slide-progress {
-  transform-origin: left;
-  animation: slide-progress var(--slide-ms, 5500ms) linear both;
-}
-@keyframes slide-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-/* Vertical progress fill on the active "Why Co3" pillar while the section auto-advances */
-.rail-progress {
-  animation: rail-progress var(--rail-ms, 5000ms) linear both;
-}
-@keyframes rail-progress {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-/* Gentle floating for decorative chips */
 .float-y {
   animation: float-y 6s ease-in-out infinite;
 }
@@ -415,28 +586,42 @@ p {
     transform: translateY(-8px);
   }
 }
-
-/* Above-the-fold CSS fade-up (starts at first paint, no JS). */
-.rise-word,
-.rise-in {
-  animation: rise-in 0.7s var(--ease-out-expo) both;
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+/* Nodes on the orbit rings: each ring spins in its own tilted plane. */
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
-/* Slower zoom for the full-screen hero photos */
-.ken-burns-slow {
-  animation: ken-burns 9s ease-out both;
+@keyframes orbit-counter {
+  to {
+    transform: rotate(-360deg);
+  }
 }
-
-/* ---------- Futuristic layer ---------- */
-@keyframes node-pulse {
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes blink {
   50% {
-    opacity: 0.45;
-    transform: scale(0.8);
+    opacity: 0.2;
+  }
+}
+@keyframes aurora {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(6%, -4%, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(-5%, 5%, 0) scale(0.95);
   }
 }
 
@@ -458,4 +643,34 @@ p {
 }
 .btn-shine:hover::after {
   transform: translateX(120%);
+}
+
+/* Underline that draws from left on hover. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 0.5s var(--ease-out-expo);
+}
+.link-draw:hover,
+.group:hover .link-draw {
+  background-size: 100% 1px;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .orbit-grain {
+    display: none;
+  }
 }

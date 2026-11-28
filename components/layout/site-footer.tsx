@@ -1,17 +1,21 @@
 import { whatsappUrl } from "@/lib/utils";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { GithubIcon, InstagramIcon, LinkedinIcon, XIcon } from "@/components/site/social-icons";
 import { getServices, getSettings } from "@/lib/queries";
 import { site } from "@/lib/site";
 import { LogoLink } from "@/components/brand/logo-link";
+import { LagosClock } from "@/components/site/lagos-clock";
+import { Wordmark } from "./wordmark";
 
 async function year() {
   "use cache";
   cacheLife("days");
   return new Date().getFullYear();
 }
+
+const colTitle = "font-mono text-[0.68rem] font-medium uppercase tracking-[0.16em] text-muted";
 
 export async function SiteFooter() {
   const [settings, services, currentYear] = await Promise.all([getSettings(), getServices(), year()]);
@@ -23,15 +27,20 @@ export async function SiteFooter() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="on-dark relative z-10 rounded-t-[40px] bg-band text-fg md:rounded-t-[64px]">
-      <div className="container-x grid gap-12 pb-12 pt-20 md:grid-cols-12 md:pt-24">
-        <div className="md:col-span-4 lg:col-span-4">
+    <footer className="on-dark tone-graphite relative z-10 mx-1.5 overflow-hidden rounded-t-[32px] text-fg md:mx-2.5 md:rounded-t-[48px]">
+      <div aria-hidden className="pointer-events-none absolute -bottom-[40vw] left-1/2 h-[80vw] w-[120vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(62_224_197/0.14),transparent)]" />
+      <div className="container-x relative grid gap-12 pb-14 pt-20 md:grid-cols-12 md:pt-28">
+        <div className="md:col-span-5">
           <LogoLink />
-          <p className="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-muted">
+          <p className="mt-7 max-w-sm text-[0.95rem] leading-relaxed text-muted">
             {settings.tagline} A software and technology company based in Nigeria, building for clients at home and around the world.
           </p>
+          <a href={`mailto:${settings.email}`} className="group mt-8 inline-flex items-center gap-3 max-w-full font-display text-xl font-medium tracking-[-0.03em] lg:text-2xl [overflow-wrap:anywhere]">
+            <span className="link-draw">{settings.email}</span>
+            <ArrowUpRight className="h-6 w-6 shrink-0 text-cyan transition-transform duration-500 group-hover:rotate-45" aria-hidden />
+          </a>
           {socials.length > 0 && (
-            <ul className="mt-7 flex gap-2.5">
+            <ul className="mt-8 flex gap-2.5">
               {socials.map(({ href, label, Icon }) => (
                 <li key={label}>
                   <a
@@ -39,7 +48,7 @@ export async function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-white/10 hover:text-fg"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong text-muted transition-[color,background-color,border-color] duration-300 hover:border-cyan hover:bg-cyan hover:text-accent-ink"
                   >
                     <Icon className="h-4 w-4" />
                   </a>
@@ -49,12 +58,12 @@ export async function SiteFooter() {
           )}
         </div>
 
-        <nav aria-label="Services" className="md:col-span-3 lg:col-span-3">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg">Services</p>
-          <ul className="mt-6 space-y-3.5 text-[0.95rem]">
+        <nav aria-label="Services" className="md:col-span-3">
+          <p className={colTitle}>Services</p>
+          <ul className="mt-6 space-y-3 text-[0.95rem]">
             {services.map((s) => (
               <li key={s.slug}>
-                <Link href={`/services/${s.slug}`} className="text-muted transition-colors hover:text-fg">
+                <Link href={`/services/${s.slug}`} className="link-draw text-muted transition-colors hover:text-fg">
                   {s.title}
                 </Link>
               </li>
@@ -63,11 +72,11 @@ export async function SiteFooter() {
         </nav>
 
         <nav aria-label="Company" className="md:col-span-2">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg">Company</p>
-          <ul className="mt-6 space-y-3.5 text-[0.95rem]">
+          <p className={colTitle}>Company</p>
+          <ul className="mt-6 space-y-3 text-[0.95rem]">
             {[...site.nav, { label: "Contact", href: "/contact" }].map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="text-muted transition-colors hover:text-fg">
+                <Link href={l.href} className="link-draw text-muted transition-colors hover:text-fg">
                   {l.label}
                 </Link>
               </li>
@@ -75,40 +84,35 @@ export async function SiteFooter() {
           </ul>
         </nav>
 
-        <address className="not-italic md:col-span-3">
-          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg">Get in touch</p>
+        <address className="not-italic md:col-span-2">
+          <p className={colTitle}>Studio</p>
           <ul className="mt-6 space-y-4 text-[0.95rem] text-muted">
-            <li className="flex gap-3">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <a href={`mailto:${settings.email}`} className="break-words font-medium text-fg transition-opacity [overflow-wrap:anywhere] hover:opacity-70">{settings.email}</a>
+            <li>
+              {settings.address}, {settings.country}
             </li>
-            <li className="flex gap-3">
-              <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <a href={whatsappUrl(settings.phone)} target="_blank" rel="noopener" className="transition-opacity hover:opacity-70">
+            <li>
+              <a href={whatsappUrl(settings.phone)} target="_blank" rel="noopener" className="transition-colors hover:text-fg">
                 <span className="font-medium text-fg">{settings.phone}</span>
                 <span className="block text-xs">WhatsApp messages only</span>
               </a>
             </li>
-            <li className="flex gap-3">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <span>{settings.address}, {settings.country}</span>
+            <li>
+              <LagosClock />
             </li>
           </ul>
         </address>
       </div>
 
-      {/* Oversized wordmark */}
-      <div aria-hidden className="container-x select-none overflow-hidden">
-        <p className="whitespace-nowrap text-center font-display text-[clamp(3rem,13.5vw,12.5rem)] font-extrabold leading-[0.9] tracking-[-0.06em] text-white/[0.07]">Circle of Three</p>
+      <div className="relative px-2">
+        <Wordmark />
       </div>
 
-      <div className="container-x">
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-line py-7 text-xs text-muted md:flex-row md:items-center">
-          <p>© {currentYear} {site.name}. All rights reserved.</p>
-          <p className="flex items-center gap-2">
-            <span aria-hidden className="bg-sunset h-1.5 w-1.5 rounded-full" />
-            Lagos, Nigeria · Working with teams worldwide
+      <div className="container-x relative">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-line py-7 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted md:flex-row md:items-center">
+          <p>
+            © {currentYear} {site.name}
           </p>
+          <p>Lagos · Working with teams worldwide</p>
         </div>
       </div>
     </footer>

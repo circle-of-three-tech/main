@@ -28,19 +28,19 @@ export function PostCard({ post, large }: { post: PostCardData; large?: boolean 
   return (
     <Link href={`/blog/${post.slug}`} className={cn("group block", large && "grid items-center gap-8 lg:grid-cols-2 lg:gap-12")}>
       <ViewTransition name={`post-${post.slug}`} share="morph" default="none">
-        <div className={cn("relative overflow-hidden rounded-[28px] bg-indigo shadow-[0_30px_60px_-34px_rgb(27_27_27/0.4)] md:rounded-[32px]", large ? "aspect-[16/10]" : "aspect-[4/3]")}>
-          <PostCover post={post} className="transition-transform duration-700 ease-out group-hover:scale-[1.05]" />
+        <div className={cn("relative overflow-hidden rounded-[24px] border border-line bg-indigo md:rounded-[32px]", large ? "aspect-[16/10]" : "aspect-[4/3]")}>
+          <PostCover post={post} className="saturate-[0.85] transition-[transform,filter] duration-[1.2s] ease-out group-hover:scale-[1.06] group-hover:saturate-100" />
         </div>
       </ViewTransition>
       <div>
-        <div className={cn("flex flex-wrap items-center gap-x-2 text-xs font-medium text-muted", large ? "" : "mt-6")}>
-          <span className="font-semibold uppercase tracking-[0.1em] text-violet">{post.category}</span>
+        <div className={cn("flex flex-wrap items-center gap-x-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted", large ? "" : "mt-6")}>
+          <span className="text-cyan">{post.category}</span>
           <span aria-hidden>·</span>
           <time dateTime={post.publishedAt?.toISOString()}>{formatDate(post.publishedAt)}</time>
           <span aria-hidden>·</span>
           <span>{post.readingTime} min read</span>
         </div>
-        <h3 className={cn("mt-3 font-display font-bold leading-snug tracking-[-0.025em] transition-opacity group-hover:opacity-70", large ? "text-2xl md:text-[2.25rem] md:leading-tight" : "text-xl")}>
+        <h3 className={cn("mt-3 font-display font-medium leading-tight tracking-[-0.035em] transition-colors duration-300 group-hover:text-cyan", large ? "text-3xl md:text-5xl" : "text-2xl")}>
           {post.title}
         </h3>
         <p className={cn("mt-2 leading-relaxed text-muted", large ? "line-clamp-3 text-lg" : "line-clamp-2")}>{post.excerpt}</p>

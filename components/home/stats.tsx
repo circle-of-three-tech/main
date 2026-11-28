@@ -2,18 +2,16 @@ import { Counter } from "@/components/motion/counter";
 import { Reveal } from "@/components/motion/reveal";
 import type { Stat } from "@/lib/queries";
 
+/** Key numbers in a row of large gradient counters separated by hairlines. */
 export function Stats({ stats }: { stats: Stat[] }) {
   if (!stats.length) return null;
   return (
-    <section className="container-x py-16 md:py-24" aria-label="Co3 in numbers">
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-12 rounded-[28px] bg-indigo px-6 py-12 md:rounded-[40px] md:px-14 md:py-16 lg:grid-cols-4">
+    <section className="container-x py-20 md:py-28" aria-label="Co3 in numbers">
+      <dl className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
         {stats.map((s, i) => (
-          <Reveal key={s.label} delay={i * 0.08} className="flex flex-col-reverse">
-            <dt className="mt-3 flex items-center gap-2 text-sm font-medium text-muted">
-              <span aria-hidden className="bg-sunset h-1.5 w-1.5 shrink-0 rounded-full" />
-              {s.label}
-            </dt>
-            <dd className="font-display text-5xl font-bold tracking-[-0.05em] md:text-6xl">
+          <Reveal key={s.label} delay={i * 0.08} className="flex flex-col-reverse justify-end border-line px-2 py-10 odd:border-r md:px-8 md:py-14 lg:border-r lg:last:border-r-0">
+            <dt className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-muted">{s.label}</dt>
+            <dd className="text-orbit font-display text-[clamp(3.5rem,7vw,6.5rem)] font-normal leading-none tracking-[-0.06em]">
               <Counter value={s.value} suffix={s.suffix} />
             </dd>
           </Reveal>

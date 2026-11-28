@@ -1,21 +1,28 @@
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { Fragment, type ComponentProps, type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RiseText } from "@/components/motion/rise-text";
 import type { Photo } from "@/lib/photos";
-import { ParallaxImage } from "@/components/motion/parallax";
+import { ExpandFrame } from "@/components/motion/expand-frame";
+import { MaskReveal } from "@/components/motion/mask-text";
 import { Reveal } from "@/components/motion/reveal";
+import { Scramble } from "@/components/motion/scramble";
 
-/** Small uppercase eyebrow above a heading. `index` is accepted for compatibility but no longer shown. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/** Small monospaced eyebrow above a heading; `index` (e.g. "01") is shown before the label. */
 export function SectionLabel({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
-  return <p className={cn("hud-label", className)}>{children}</p>;
+  return (
+    <p className={cn("hud-label", className)}>
+      {index && <span className="text-cyan">{index}</span>}
+      {typeof children === "string" ? <Scramble text={children} /> : children}
+    </p>
+  );
 }
 
-/** Standard section heading block: eyebrow, title and optional lead paragraph. */
+/** Standard section heading block: eyebrow, masked-rise title and optional lead paragraph. */
 export function SectionHeading({
   label,
+  index,
   title,
   lead,
   id,
@@ -23,6 +30,7 @@ export function SectionHeading({
   className,
 }: {
   label?: string;
+  index?: string;
   title: ReactNode;
   lead?: ReactNode;
   id?: string;
@@ -30,13 +38,21 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <h2 id={id} className="mt-4 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.04em]">
-        {title}
-      </h2>
-      {lead && <p className="mt-5 text-lg leading-relaxed text-muted">{lead}</p>}
-    </Reveal>
+    <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center", className)}>
+      {label && (
+        <Reveal blur={false}>
+          <SectionLabel index={index} className={cn(align === "center" && "justify-center")}>
+            {label}
+          </SectionLabel>
+        </Reveal>
+      )}
+      <MaskReveal id={id} lines={[<Fragment key="title">{title}</Fragment>]} className="mt-5 font-display text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[0.98] tracking-[-0.045em]" />
+      {lead && (
+        <Reveal delay={0.15}>
+          <p className={cn("mt-6 max-w-xl text-lg leading-relaxed text-muted", align === "center" && "mx-auto")}>{lead}</p>
+        </Reveal>
+      )}
+    </div>
   );
 }
 
@@ -45,26 +61,37 @@ type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; 
 
 export const buttonClass = (variant: ButtonVariant = "primary") =>
   cn(
-    "group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-[background-color,border-color,box-shadow,transform,color] duration-300 ease-out hover:-translate-y-px active:translate-y-0",
-    variant === "primary" && "btn-shine bg-cyan text-accent-ink shadow-[0_8px_24px_-12px_var(--shadow)] hover:bg-cyan-strong",
-    // Main calls to action: charcoal pill that picks up a sunset-tinted glow on hover.
-    variant === "accent" && "btn-shine bg-fg text-ink shadow-[0_10px_30px_-14px_rgb(27_27_27/0.5)] hover:shadow-[0_14px_36px_-10px_var(--glow)]",
-    variant === "ghost" && "border border-line-strong bg-surface/60 text-fg backdrop-blur-md hover:border-fg hover:bg-fg hover:text-ink",
-    // For dark surfaces (header pill, footer).
-    variant === "light" && "bg-ink text-[#151515] hover:bg-white",
+    "group relative inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold tracking-[-0.005em] transition-[background-color,border-color,box-shadow,color] duration-300 ease-out",
+    variant === "primary" && "btn-shine bg-fg text-ink hover:shadow-[0_14px_30px_-14px_var(--shadow)]",
+    variant === "accent" && "btn-shine bg-cyan text-accent-ink hover:bg-cyan-strong hover:shadow-[0_14px_30px_-12px_var(--glow)]",
+    variant === "ghost" && "border border-line-strong bg-transparent text-fg hover:border-fg hover:bg-fg hover:text-ink",
+    variant === "light" && "bg-fg text-ink hover:bg-white",
   );
 
+/** Pill link; the arrow sits in a small disc that rotates to point forward on hover. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function ButtonLink({ variant = "primary", className, children, cursor, arrow = variant !== "ghost", ...props }: ButtonLinkProps) {
+export function ButtonLink({ variant = "primary", className, children, cursor, arrow = true, ...props }: ButtonLinkProps) {
   return (
-    <Link {...props} className={cn(buttonClass(variant), className)}>
-      {children}
-      {arrow && <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />}
+    <Link {...props} className={cn(buttonClass(variant), arrow && "pr-2", className)}>
+      <span>{children}</span>
+      {arrow && (
+        <span
+          className={cn(
+            "flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-500 ease-out group-hover:rotate-45",
+            variant === "ghost" ? "bg-fg/10 group-hover:bg-ink/15" : "bg-ink/15",
+          )}
+        >
+          <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </span>
+      )}
     </Link>
   );
 }
 
-/** Shared hero for inner pages: centred eyebrow, single H1 and intro, then `image` in a wide rounded parallax frame. */
+/**
+ * Shared hero for inner pages: monospaced label, a large masked-rise title, the intro beside it, then `image` in a frame
+ * that opens out towards full-bleed on scroll.
+ */
 export function PageHero({
   label,
   title,
@@ -81,27 +108,37 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section className={cn("relative pt-36 md:pt-48", image ? "pb-6" : "pb-16 md:pb-24")}>
-      <div className="container-x flex flex-col items-center text-center">
+    <section className={cn("relative overflow-hidden pt-36 md:pt-48", image ? "pb-6" : "pb-16 md:pb-24")}>
+      <div aria-hidden className="pointer-events-none absolute -right-[20vw] -top-[30vw] -z-10 h-[70vw] w-[70vw] rounded-full border border-line" />
+      <div aria-hidden className="pointer-events-none absolute -right-[10vw] -top-[20vw] -z-10 h-[50vw] w-[50vw] rounded-full border border-line" />
+      <div className="container-x">
         <p className="hud-label hero-fade">{label}</p>
-        <RiseText text={title} highlight={highlight} className="hero-fade mt-6 max-w-5xl font-display text-[clamp(2.5rem,6.4vw,5.25rem)] font-bold leading-[1.02] tracking-[-0.05em]" delay={0.12} />
-        {intro && (
-          <p className="hero-fade mt-7 max-w-2xl text-lg leading-relaxed text-muted md:text-xl" style={{ animationDelay: "0.3s" }}>
-            {intro}
-          </p>
-        )}
-        {children && (
-          <div className="hero-fade flex justify-center" style={{ animationDelay: "0.45s" }}>
-            {children}
-          </div>
-        )}
+        <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
+          <RiseText
+            text={title}
+            highlight={highlight}
+            className="font-display text-[clamp(2.75rem,7.4vw,7rem)] font-light leading-[0.95] tracking-[-0.05em] lg:col-span-8"
+            delay={0.1}
+          />
+          {(intro || children) && (
+            <div className="lg:col-span-4 lg:pb-3">
+              {intro && (
+                <p className="hero-fade text-lg leading-relaxed text-muted" style={{ animationDelay: "0.45s" }}>
+                  {intro}
+                </p>
+              )}
+              {children && (
+                <div className="hero-fade" style={{ animationDelay: "0.6s" }}>
+                  {children}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       {image && (
-        <div className="container-x hero-fade mt-14 md:mt-20" style={{ animationDelay: "0.2s" }}>
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[28px] bg-indigo shadow-[0_40px_80px_-40px_rgb(27_27_27/0.35)] sm:aspect-[16/8] md:rounded-[40px] lg:aspect-[21/9]">
-            <ParallaxImage src={image.src} alt={image.alt} priority speed={0.14} sizes="(min-width: 1320px) 1240px, 100vw" />
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
-          </div>
+        <div className="hero-fade mt-14 px-2 md:mt-20 md:px-4" style={{ animationDelay: "0.3s" }}>
+          <ExpandFrame src={image.src} alt={image.alt} priority sizes="100vw" className="aspect-[16/11] sm:aspect-[16/8] lg:aspect-[21/9]" />
         </div>
       )}
     </section>

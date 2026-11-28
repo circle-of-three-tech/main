@@ -1,51 +1,36 @@
-# Co3 Design Direction (takes precedence over everything below)
+# Co3 Design Direction: "Alloy" (takes precedence over everything below)
 
-**Source:** the "Lumio" template in `stitch_lumio_saas_landing_page/` (see its `DESIGN.md` and `code.html`).
-**Positioning:** premium, calm and editorial, like a consumer-electronics product site. Warm ivory, near-monochrome, huge tight headlines, very large radii, frosted glass layers and one sunset accent. Content and real client work lead.
+**Reference:** an industrial product page (Dribbble upload 49305203): a pale machined-grey canvas, grouped pill
+navigation, an oversized light headline that fades to silver, and tall rounded cards in steel, mist and graphite.
+Calm, precise and monochrome, with the logo's teal used sparingly as a signal colour.
 
-## Palette
-Light theme only. Token names are legacy (kept stable for the dashboard); values are what matter.
-
+## Palette (`:root` in app/globals.css; the dashboard keeps its own light theme via `.studio`)
 | Token | Value | Use |
 |---|---|---|
-| `--ink` | `#FAF9F5` | Page background (warm ivory) |
-| `--indigo` | `#F0EFEB` | Soft panels: stats, process steps, testimonials, sidebars |
-| `--surface` | `#FFFDF8` | Cards, form |
-| `--fg` / `--muted` | `#1B1B1B` / `#6B675F` | Text / secondary text (5.3:1) |
-| `--cyan` | `#181818` | **Primary: near-black.** Buttons, chips, number badges |
-| `--spark` / `--sunset` | `#FF4B2B` / `#FF416C → #FF4B2B` | **Accent gradient** (`bg-sunset`): indicator rails, dots, small icon chips, progress. Decorative only, never body text |
-| `--violet` | `#C7321F` | Sunset as text (AA): eyebrow categories, check icons |
-| `--band` | `#151515` | Footer, header pill, photo cards |
-| `--mark-*`, `--sky` | teal | Logo only (unchanged brand mark) |
+| `--ink` | `#E4E4E4` | Page canvas |
+| `--indigo` / `--surface` / `--circuit` | `#D9D9D9` / `#DBDBDB` / `#CDCDCD` | Pills, cards, active pill |
+| `--fg` / `--muted` | `#121212` / `#5A5A5A` (5.4:1) | Text / secondary text |
+| `--cyan` | `#086B5F` | **Accent teal**: labels, nodes, progress, `accent` buttons (white text) |
+| `--violet` / `--spark` | `#A63C1A` / `#E0582F` | Warm accent, very sparingly |
+| `--glass` | grey 72% + blur | Header pill groups |
+| `--tone-steel` / `--tone-mist` / `--tone-graphite` | vertical gradients | Tonal cards (`tone-*` utilities, always with `.on-dark`) |
 
-`.on-photo` / `.on-dark` flip the tokens to light-on-dark (header pill, footer, service cards, hero frame, photo bands).
+`.on-dark` / `.on-photo` flip a subtree to light-on-dark (and a bright teal). The footer is a graphite block with rounded top corners.
 
-## Typography
-- **Display:** Inter Tight 700–800, tracking −0.04 to −0.055em, leading ~1.0. Hero `clamp(2.75rem, 7.6vw, 6.25rem)`; section titles `clamp(2rem, 4.2vw, 3.25rem)`.
-- **Body/UI:** Inter. **Code:** JetBrains Mono via `font-code`.
-- **Eyebrow:** `hud-label` / `SectionLabel`: 12px, 600, uppercase, 0.12em, muted, with a sunset dot.
-- **Second tone:** `text-highlight` (charcoal at 55% on ivory) for the second clause of a headline. Large text only.
-
-## Shape and depth
-- Radii: buttons/chips/inputs pill (`rounded-full` / `rounded-2xl`); cards 24–32px; large frames 40px; footer top 64px.
-- `glass`: white 55% + 24px backdrop blur + white edge + charcoal-tinted shadow. `glass-dark` for chips/rails on photos.
-- Shadows are always low-opacity charcoal, never pure black. Prefer no borders; separate sections with space, not rules.
+## Type
+- **Display:** Inter Tight, light (300) for hero and page titles, regular (400) for section titles; tracking −0.035 to −0.055em.
+- **Accent:** `text-highlight` is the same face at 300 in a silver fade (no serif). The home headline steps down per line (`silver-a/b/c`, min ~3:1).
+- **Labels:** JetBrains Mono uppercase 0.7rem, 0.16em tracking (`hud-label` with a small teal node).
+- **Body:** Manrope.
 
 ## Components
-- **Header:** floating black pill (max 880px) centred near the top; ivory "Contact us" pill; mobile menu drops down as a dark rounded card.
-- **Home hero:** centred eyebrow, two-line headline (second line `text-highlight`), lead, two buttons; below, a 40px-radius media frame cycling service photos with a glass service rail (progress, pause, arrow keys) and a glass slide chip.
-- **Pillars:** soft gradient panel with the active photo and a floating glass capability card, beside a vertical list with a sunset rail on the active item.
-- **Services:** edge-to-edge photo cards with a dark fade, glass icon chip, title + tagline at the bottom.
-- **Process:** sticky heading beside soft step cards; sunset rail draws on hover.
-- **Testimonials:** first quote large and centred; any others as soft cards.
-- **CTA:** mark in a ring, huge centred headline, two buttons on ivory (faint sunset glow behind).
-- **Footer:** black, rounded top, column links, oversized faint "Circle of Three" wordmark.
-- **Inner page hero (`PageHero`):** centred title and intro, image in a wide 40px-radius parallax frame below.
-- **Buttons (`buttonClass`):** `accent`/`primary` charcoal pill (accent gains a sunset glow on hover), `ghost` translucent bordered pill that fills charcoal on hover, `light` ivory pill for dark surfaces.
-- **Filter chips:** pills; active charcoal, inactive white with a hairline shadow.
+- **Buttons:** `primary` = black pill, `accent` = teal pill, `ghost` = hairline pill that fills black on hover.
+- **Header:** logo in its own pill, nav in a pill group with a darker capsule on the active link, black CTA.
+- **Cards:** 28–40px radius; tonal cards put title/description at the top and the photo below, toned into the fill (luminosity blend), with controls on dark frosted chips.
 
 ## Motion
-Unchanged principles: CSS hero fades, `Reveal` fade-ups, `ParallaxImage`, Ken Burns in the hero frame, marquee; all disabled under `prefers-reduced-motion`. No beams, tech grids or glows.
+Unchanged from "Orbit" (iris page transition, masked line rises, scroll words, pinned services reel, stacking work cards),
+except the home orbit is now a hairline "blueprint" drawing that flashes in, then settles behind the headline.
 
 ---
 

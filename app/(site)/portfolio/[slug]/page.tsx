@@ -59,15 +59,16 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
   return (
     <article>
       <JsonLd data={[projectJsonLd(project), breadcrumbJsonLd([{ name: "Portfolio", path: "/portfolio" }, { name: project.title, path: `/portfolio/${project.slug}` }])]} />
-      <header className="rounded-b-[40px] bg-indigo pb-36 pt-36 md:rounded-b-[64px] md:pb-52 md:pt-48">
-        <div className="container-x">
+      <header className="relative overflow-hidden rounded-b-[40px] border-b border-line bg-indigo pb-36 pt-36 md:rounded-b-[64px] md:pb-52 md:pt-48">
+        <div aria-hidden className="pointer-events-none absolute -right-[15vw] -top-[25vw] h-[60vw] w-[60vw] rounded-full border border-line" />
+        <div className="container-x relative">
           <Link href="/portfolio" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
             <ArrowLeft className="h-4 w-4" /> All work
           </Link>
-          <p className="hud-label mt-8">
+          <p className="hud-label mt-8 flex! w-fit">
             {project.category} · {project.year}
           </p>
-          <RiseText text={project.title} className="mt-3 font-display text-[clamp(2.5rem,6.4vw,5.25rem)] font-bold leading-[1.02] tracking-[-0.05em]" />
+          <RiseText text={project.title} className="mt-5 font-display text-[clamp(3rem,8vw,7.5rem)] font-normal leading-[0.92] tracking-[-0.055em]" />
           <Reveal delay={0.08}>
             <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">{project.summary}</p>
           </Reveal>
@@ -137,10 +138,10 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
 
       {next && next.slug !== project.slug && (
         <section className="container-x pb-4 pt-8" aria-label="Next project">
-          <Link href={`/portfolio/${next.slug}`} className="group flex items-center justify-between gap-6 border-y border-line py-10">
+          <Link href={`/portfolio/${next.slug}`} className="group flex items-center justify-between gap-6 border-y border-line py-12 md:py-16">
             <div>
               <p className="text-sm text-muted">Next project</p>
-              <p className="mt-1 font-display text-3xl font-bold tracking-[-0.04em] transition-opacity group-hover:opacity-70 md:text-5xl">{next.title}</p>
+              <p className="mt-2 font-display text-4xl font-medium tracking-[-0.05em] transition-colors duration-500 group-hover:text-cyan md:text-7xl">{next.title}</p>
             </div>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong transition-colors group-hover:border-fg group-hover:bg-fg group-hover:text-ink">
               <ArrowUpRight className="h-5 w-5" />

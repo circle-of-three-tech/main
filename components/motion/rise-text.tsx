@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const clean = (w: string) => w.replace(/[.,!?:;]/g, "");
 
-/** Renders text with the listed words in the quieter second tone (`text-highlight`). */
+/** Renders text with the listed words in the teal italic accent (`text-highlight`). */
 export function HighlightText({ text, highlight = [] }: { text: string; highlight?: string[] }) {
   if (!highlight.length) return <>{text}</>;
   const marks = new Set(highlight.map(clean));
@@ -20,12 +20,39 @@ export function HighlightText({ text, highlight = [] }: { text: string; highligh
   );
 }
 
-/** Above-the-fold heading with a CSS fade-up that starts on first paint (fast LCP). */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function RiseText({ text, as: Tag = "h1", className, highlight = [], delay = 0, stagger }: { text: string; as?: ElementType; className?: string; highlight?: string[]; delay?: number; stagger?: number }) {
+/**
+ * Above-the-fold heading: each word rises from behind its own mask, staggered, in pure CSS from first paint (fast LCP,
+ * text in the HTML). Highlighted words use the teal italic accent.
+ */
+export function RiseText({
+  text,
+  as: Tag = "h1",
+  className,
+  highlight = [],
+  delay = 0,
+  stagger = 0.045,
+}: {
+  text: string;
+  as?: ElementType;
+  className?: string;
+  highlight?: string[];
+  delay?: number;
+  stagger?: number;
+}) {
+  const marks = new Set(highlight.map(clean));
+  const words = text.split(" ");
   return (
-    <Tag className={cn(!/\bhero-fade\b/.test(className ?? "") && "rise-in", "[text-wrap:balance]", className)} style={{ animationDelay: `${delay}s` }}>
-      <HighlightText text={text} highlight={highlight} />
+    <Tag className={cn("[text-wrap:balance]", className)} aria-label={text}>
+      {words.map((word, i) => (
+        <Fragment key={`${word}-${i}`}>
+          <span aria-hidden className="mask-line inline-block! align-top">
+            <span className={cn(marks.has(clean(word)) && "text-highlight")} style={{ animationDelay: `${delay + i * stagger}s` }}>
+              {word}
+            </span>
+          </span>
+          {i < words.length - 1 && " "}
+        </Fragment>
+      ))}
     </Tag>
   );
 }

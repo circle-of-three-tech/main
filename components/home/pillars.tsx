@@ -1,52 +1,50 @@
 "use client";
 
-import Image from "next/image";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useInView, useReducedMotion } from "motion/react";
-import { Check, Layers, Rocket, Sparkles } from "lucide-react";
-import { Reveal } from "@/components/motion/reveal";
+import { Check } from "lucide-react";
+import { Co3Mark } from "@/components/brand/co3-mark";
 import { SectionHeading } from "@/components/site/ui";
-import { photo, type PHOTOS } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 const PILLARS = [
   {
-    Icon: Layers,
-    key: "Build",
-    img: "codeDesk" as keyof typeof PHOTOS,
-    title: "Build products that last",
-    body: "Custom software, web platforms and mobile apps engineered with production-grade architecture, automated testing and security from the first commit.",
-    points: ["Custom software", "Web & mobile apps", "APIs & integrations"],
+    key: "Design",
+    title: "Products people adopt",
+    body: "Research, UX and interface design tested with real users before a line of production code is written.",
+    points: ["Product strategy", "UX research & prototyping", "UI & design systems"],
+    pos: { x: "50%", y: "34%" },
+    hue: "rgb(255 143 102 / 0.5)",
   },
   {
-    Icon: Rocket,
-    key: "Scale",
-    img: "datacenter" as keyof typeof PHOTOS,
-    title: "Scale with confidence",
-    body: "Cloud infrastructure, DevOps and performance engineering that keep your product fast and available as usage grows.",
-    points: ["Cloud & DevOps", "Performance", "Observability"],
+    key: "Engineering",
+    title: "Software built to last",
+    body: "Web platforms, mobile apps, APIs and cloud infrastructure with automated testing and security from the first commit.",
+    points: ["Web & mobile apps", "APIs & integrations", "Cloud & DevOps"],
+    pos: { x: "35%", y: "62%" },
+    hue: "rgb(44 201 178 / 0.45)",
   },
   {
-    Icon: Sparkles,
-    key: "Transform",
-    img: "collab" as keyof typeof PHOTOS,
-    title: "Transform how work gets done",
-    body: "Applied AI, automation and product design that turn manual processes into systems your team actually enjoys using.",
-    points: ["AI & automation", "Product design", "Digital transformation"],
+    key: "Intelligence",
+    title: "Systems that learn",
+    body: "Applied AI, data and automation that turn manual processes into tools your team actually enjoys using.",
+    points: ["AI & automation", "Data platforms", "Analytics & insight"],
+    pos: { x: "65%", y: "62%" },
+    hue: "rgb(60 95 134 / 0.45)",
   },
 ];
 
-const INTERVAL = 5000;
+const INTERVAL = 4800;
 
 /**
- * Two-column feature block: a soft panel holding the active pillar's photo and a floating card of its capabilities,
- * beside a vertical list of the three pillars with a sunset indicator on the active one. The pillars loop on their own
- * while the section is on screen (the indicator fills as a progress bar); hovering or focusing the list pauses, click switches.
- * No autoplay under reduced motion. All three pillars' copy and points are in the HTML.
+ * "Circle of three": three overlapping circles (Design, Engineering, Intelligence) that drift apart from the centre as
+ * the section enters, with the mark where they meet. The active circle glows and its detail appears beside the diagram;
+ * they rotate on their own while on screen, and hover, focus or click picks one. All copy is in the HTML.
  */
 export function Pillars() {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { amount: 0.35 });
+  const seen = useInView(ref, { amount: 0.25, once: true });
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
@@ -58,86 +56,129 @@ export function Pillars() {
     return () => window.clearTimeout(id);
   }, [playing, active]);
 
+  const p = PILLARS[active];
+
   return (
-    <section ref={ref} id="approach" className="section-y" aria-labelledby="pillars-heading">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
-        <Reveal className="relative order-2 lg:order-1">
-          <div className="relative grid aspect-[4/5] max-h-[700px] w-full overflow-hidden rounded-[32px] bg-linear-to-br from-[#f4f3ef] to-[#e9e8e4] p-5 shadow-[0_1px_2px_var(--shadow)] sm:aspect-square md:rounded-[40px] md:p-8 lg:aspect-[5/6]">
-            {PILLARS.map((p, i) => (
-              <div key={p.key} aria-hidden={i !== active} className={cn("absolute inset-5 overflow-hidden rounded-[22px] transition-opacity duration-700 md:inset-8 md:rounded-[28px]", i === active ? "opacity-100" : "opacity-0")}>
-                <Image src={photo(p.img).src} alt={photo(p.img).alt} fill placeholder="blur" sizes="(min-width: 1024px) 45vw, 100vw" className={cn("object-cover transition-transform duration-[1400ms] ease-out", i === active ? "scale-100" : "scale-105")} />
-              </div>
-            ))}
-            {/* Floating capability card */}
-            <div className="relative grid self-end">
-              {PILLARS.map((p, i) => (
-                <div
-                  key={p.key}
-                  aria-hidden={i !== active}
-                  className={cn(
-                    "glass [grid-area:1/1] mx-auto w-full max-w-sm rounded-[24px] p-5 transition-[opacity,transform] duration-500 ease-out md:mb-2",
-                    i === active ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
-                  )}
+    <section ref={ref} id="approach" className="section-y relative overflow-hidden" aria-labelledby="pillars-heading">
+      <div className="container-x">
+        <SectionHeading
+          id="pillars-heading"
+          index="01"
+          label="Why Co3"
+          title={
+            <>
+              Three disciplines. <span className="text-highlight">One accountable team.</span>
+            </>
+          }
+          lead="Design, engineering and intelligence work best together. We bring all three under one roof, so nothing gets lost between handovers."
+        />
+
+        <div
+          className="mt-16 grid items-center gap-12 lg:mt-20 lg:grid-cols-12"
+          onMouseLeave={() => setHeld(false)}
+          onBlurCapture={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+        >
+          {/* Venn diagram */}
+          <div className="relative mx-auto aspect-square w-full max-w-[640px] lg:col-span-7" role="group" aria-label="Choose a discipline">
+            <div aria-hidden className="absolute inset-[4%] rounded-full border border-dashed border-line [animation:spin_80s_linear_infinite]" />
+            {PILLARS.map((pl, i) => {
+              const on = i === active;
+              return (
+                <motion.button
+                  key={pl.key}
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${pl.key}: ${pl.title}`}
+                  onMouseEnter={() => {
+                    setHeld(true);
+                    setActive(i);
+                  }}
+                  onFocus={() => {
+                    setHeld(true);
+                    setActive(i);
+                  }}
+                  onClick={() => setActive(i)}
+                  className="absolute aspect-square w-[54%] -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full mix-blend-multiply"
+                  initial={reduce ? false : { left: "50%", top: "50%", scale: 0.6, opacity: 0 }}
+                  animate={seen || reduce ? { left: pl.pos.x, top: pl.pos.y, scale: on ? 1.04 : 1, opacity: 1 } : undefined}
+                  transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: seen ? 0 : i * 0.1 }}
                 >
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="text-sm font-bold">{p.key}</span>
-                    <span className="bg-sunset flex h-8 w-8 items-center justify-center rounded-full text-white shadow-[0_6px_16px_-4px_var(--glow)]">
-                      <p.Icon className="h-4 w-4" aria-hidden />
-                    </span>
-                  </div>
-                  <ul className="space-y-1">
+                  <span
+                    className={cn("absolute inset-0 rounded-full border transition-[border-color,opacity] duration-700", on ? "border-fg/50" : "border-line-strong")}
+                    style={{ background: `radial-gradient(circle at 50% 50%, ${pl.hue}, transparent 70%)`, opacity: on ? 1 : 0.35 }}
+                  />
+                  <span
+                    className={cn(
+                      "absolute font-mono text-[0.66rem] uppercase tracking-[0.18em] transition-colors duration-500 sm:text-xs",
+                      on ? "text-fg" : "text-muted",
+                      i === 0 && "left-1/2 top-[18%] -translate-x-1/2",
+                      i === 1 && "bottom-[24%] left-[16%]",
+                      i === 2 && "bottom-[24%] right-[16%]",
+                    )}
+                  >
+                    {pl.key}
+                  </span>
+                </motion.button>
+              );
+            })}
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-[53%] w-[11%] -translate-x-1/2 -translate-y-1/2">
+              <Co3Mark label={false} className="w-full text-ink" />
+            </div>
+          </div>
+
+          {/* Detail */}
+          <div className="lg:col-span-5" aria-live="polite">
+            <div className="mb-8 flex gap-2">
+              {PILLARS.map((pl, i) => (
+                <span key={pl.key} className="h-[3px] flex-1 overflow-hidden rounded-full bg-line-strong">
+                  {i === active && (
+                    <motion.span
+                      key={`${active}-${playing}`}
+                      className="block h-full origin-left bg-cyan"
+                      initial={{ scaleX: playing ? 0 : 1 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: playing ? INTERVAL / 1000 : 0, ease: "linear" }}
+                    />
+                  )}
+                  {i < active && <span className="block h-full bg-fg/40" />}
+                </span>
+              ))}
+            </div>
+            <div className="grid">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div
+                  key={p.key}
+                  className="[grid-area:1/1]"
+                  initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -16, filter: "blur(8px)" }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <p className="font-mono text-xs uppercase tracking-[0.16em] text-cyan">
+                    0{active + 1} · {p.key}
+                  </p>
+                  <h3 className="mt-4 font-display text-4xl font-medium tracking-[-0.04em] md:text-5xl">{p.title}</h3>
+                  <p className="mt-5 text-lg leading-relaxed text-muted">{p.body}</p>
+                  <ul className="mt-8 space-y-3">
                     {p.points.map((pt) => (
-                      <li key={pt} className="flex items-center gap-3 rounded-xl px-2 py-2 text-[0.95rem] font-medium">
-                        <Check className="h-4 w-4 text-violet" aria-hidden />
+                      <li key={pt} className="flex items-center gap-3 border-b border-line pb-3">
+                        <Check className="h-4 w-4 text-cyan" aria-hidden />
                         {pt}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+            {/* Every pillar's copy, for crawlers and screen readers */}
+            <div className="sr-only">
+              {PILLARS.map((pl) => (
+                <p key={pl.key}>
+                  {pl.key}: {pl.title}. {pl.body} {pl.points.join(", ")}.
+                </p>
               ))}
             </div>
           </div>
-        </Reveal>
-
-        <div className="order-1 lg:order-2">
-          <SectionHeading
-            id="pillars-heading"
-            label="Why Co3"
-            title={
-              <>
-                Three disciplines. <span className="text-highlight">One accountable team.</span>
-              </>
-            }
-            lead="Design, engineering and intelligence work best together. We bring all three under one roof, so nothing gets lost between handovers."
-          />
-          <ul
-            className="mt-12 space-y-9 border-l-[3px] border-line pl-8"
-            onMouseEnter={() => setHeld(true)}
-            onMouseLeave={() => setHeld(false)}
-            onFocusCapture={() => setHeld(true)}
-            onBlurCapture={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
-          >
-            {PILLARS.map((p, i) => {
-              const on = i === active;
-              return (
-                <li key={p.key} className={cn("relative transition-opacity duration-300", on ? "opacity-100" : "opacity-50 hover:opacity-100")} onMouseEnter={() => setActive(i)}>
-                  <span
-                    key={on ? `on-${active}-${playing}` : "off"}
-                    aria-hidden
-                    className={cn("bg-sunset absolute -left-[35px] top-0 h-full w-[3px] origin-top rounded-full", on && playing ? "rail-progress" : "transition-transform duration-500 ease-out", on ? "scale-y-100" : "scale-y-0")}
-                    style={{ ["--rail-ms" as string]: `${INTERVAL}ms` }}
-                  />
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-violet">{p.key}</p>
-                  <h3 className="mt-1.5 font-display text-xl font-bold tracking-[-0.02em] md:text-2xl">
-                    <button type="button" aria-pressed={on} onClick={() => setActive(i)} onFocus={() => setActive(i)} className="cursor-pointer text-left">
-                      {p.title}
-                    </button>
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-muted">{p.body}</p>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </div>
     </section>

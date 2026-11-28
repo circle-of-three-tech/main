@@ -1,43 +1,62 @@
-import { Reveal } from "@/components/motion/reveal";
+"use client";
+
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useRef } from "react";
 import { SectionHeading } from "@/components/site/ui";
 
 const STEPS = [
-  { title: "Discover", body: "A focused sprint to map goals, users, data and constraints. You leave with a clear scope, architecture and estimate." },
-  { title: "Design", body: "Prototypes tested with real users, then a design system engineers can build from without guesswork." },
-  { title: "Build", body: "Two-week iterations with live demos, automated tests and continuous deployment." },
-  { title: "Launch", body: "Performance, security and SEO hardening, analytics and a rehearsed go-live." },
-  { title: "Evolve", body: "Monitoring, support and a roadmap. We stay accountable for what we ship." },
+  { title: "Discover", body: "A focused sprint to map goals, users, data and constraints. You leave with a clear scope, architecture and estimate.", time: "1–2 weeks" },
+  { title: "Design", body: "Prototypes tested with real users, then a design system engineers can build from without guesswork.", time: "2–4 weeks" },
+  { title: "Build", body: "Two-week iterations with live demos, automated tests and continuous deployment.", time: "Iterative" },
+  { title: "Launch", body: "Performance, security and SEO hardening, analytics and a rehearsed go-live.", time: "1–2 weeks" },
+  { title: "Evolve", body: "Monitoring, support and a roadmap. We stay accountable for what we ship.", time: "Ongoing" },
 ];
 
-/** Heading on the left (sticky on desktop); the steps run down a vertical rail whose sunset segment follows the hovered step. */
+function Step({ s, i, progress, still }: { s: (typeof STEPS)[number]; i: number; progress: MotionValue<number>; still: boolean }) {
+  const at = i / (STEPS.length - 1);
+  const lit = useTransform(progress, [Math.max(0, at - 0.12), at], [0.25, 1]);
+  const dot = useTransform(progress, [Math.max(0, at - 0.06), at], [0, 1]);
+  return (
+    <motion.li style={still ? undefined : { opacity: lit }} className="relative grid gap-3 pb-16 pl-12 last:pb-0 md:grid-cols-12 md:gap-8 md:pl-20">
+      <span className="absolute left-0 top-1 flex h-[1.4rem] w-[1.4rem] -translate-x-[calc(50%-0.5px)] items-center justify-center rounded-full border border-line-strong bg-ink md:h-8 md:w-8">
+        <motion.span style={still ? undefined : { scale: dot }} className="h-2.5 w-2.5 rounded-full bg-cyan shadow-[0_0_16px_var(--glow)] md:h-3 md:w-3" />
+      </span>
+      <p className="font-mono text-xs tracking-[0.16em] text-cyan md:col-span-2 md:pt-3">{String(i + 1).padStart(2, "0")}</p>
+      <h3 className="font-display text-[clamp(2.25rem,5vw,4.5rem)] font-normal leading-none tracking-[-0.05em] md:col-span-5">{s.title}</h3>
+      <div className="md:col-span-5 md:pt-2">
+        <p className="text-lg leading-relaxed text-muted">{s.body}</p>
+        <p className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-muted">{s.time}</p>
+      </div>
+    </motion.li>
+  );
+}
+
+/** Process timeline: a teal line draws down the steps as you scroll and each step lights up when the line reaches it. */
 export function Process() {
+  const ref = useRef<HTMLOListElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.7", "end 0.6"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+
   return (
     <section className="section-y" aria-labelledby="process-heading">
-      <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-24">
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHeading
-            id="process-heading"
-            label="How we work"
-            title={
-              <>
-                A transparent process. <span className="text-highlight">Value from week one.</span>
-              </>
-            }
-            lead="Every engagement follows the same clear rhythm, so you always know what is happening, what is next and what it costs."
-          />
-        </div>
-        <ol className="space-y-3">
+      <div className="container-x">
+        <SectionHeading
+          id="process-heading"
+          index="05"
+          label="How we work"
+          title={
+            <>
+              A transparent process. <span className="text-highlight">Value from week one.</span>
+            </>
+          }
+          lead="Every engagement follows the same clear rhythm, so you always know what is happening, what is next and what it costs."
+        />
+        <ol ref={ref} className="relative mt-20 md:mt-28">
+          <span aria-hidden className="absolute bottom-0 left-0 top-1 w-px bg-line-strong" />
+          <motion.span aria-hidden style={{ scaleY: reduce ? 1 : progress }} className="absolute bottom-0 left-0 top-1 w-px origin-top bg-cyan shadow-[0_0_12px_var(--glow)]" />
           {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <Reveal delay={i * 0.06} className="group relative flex gap-5 rounded-[24px] bg-indigo p-6 transition-[background-color,box-shadow] duration-300 hover:bg-surface hover:shadow-[0_24px_48px_-24px_rgb(27_27_27/0.25)] md:p-7">
-                <span aria-hidden className="bg-sunset absolute inset-y-6 left-0 w-[3px] origin-top scale-y-0 rounded-full transition-transform duration-500 ease-out group-hover:scale-y-100" />
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fg text-sm font-bold tabular-nums text-ink">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="font-display text-xl font-bold tracking-[-0.02em]">{s.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-muted">{s.body}</p>
-                </div>
-              </Reveal>
-            </li>
+            <Step key={s.title} s={s} i={i} progress={progress} still={Boolean(reduce)} />
           ))}
         </ol>
       </div>

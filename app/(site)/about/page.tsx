@@ -102,7 +102,7 @@ export default async function AboutPage() {
                     {m.photo ? (
                       <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                     ) : (
-                      <div className="flex h-full items-center justify-center font-display text-5xl font-semibold text-muted/50">{m.name.split(" ").map((n) => n[0]).join("")}</div>
+                      <div className="flex h-full items-center justify-center font-display text-5xl font-medium text-muted/50">{m.name.split(" ").map((n) => n[0]).join("")}</div>
                     )}
                   </div>
                   <h3 className="mt-5 font-display text-lg font-bold tracking-[-0.02em]">{m.name}</h3>

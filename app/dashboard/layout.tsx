@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function DashboardRoot({ children }: LayoutProps<"/dashboard">) {
   return (
-    <div className="min-h-dvh bg-ink">
+    <div className="studio min-h-dvh bg-ink">
       {children}
       <ThemedToaster />
     </div>

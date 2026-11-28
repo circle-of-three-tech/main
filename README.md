@@ -65,7 +65,7 @@ Public pages are prerendered and cached (`'use cache'` + `cacheTag` in `lib/quer
 ```
 app/(site)/          public pages (layout has header and footer)
 app/dashboard/       login + dashboard (request-time, role-checked)
-components/motion/   restrained animation primitives (fade-up reveals, counters, page cross-fade)
+components/motion/   animation primitives (iris page transition, masked reveals, cursor, magnetic, scroll effects)
 components/dashboard form kit, rich editor, uploads, SEO panel
 lib/                 db, auth, cached queries, server actions, SEO + JSON-LD builders
 prisma/              schema, migrations, seed

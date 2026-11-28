@@ -35,6 +35,7 @@ export default async function PortfolioPage() {
       <PageHero
         label="Our work"
         title="Products we've designed, built and launched."
+        highlight={["and", "launched."]}
         image={photo("codeDesk")}
         intro="A selection of platforms, products and experiences we've designed and engineered for organisations across healthcare, education, commerce and consulting."
       />

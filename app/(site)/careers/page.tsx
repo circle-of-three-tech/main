@@ -22,7 +22,7 @@ export default async function CareersPage() {
   return (
     <PageTransition>
       <JsonLd data={breadcrumbJsonLd([{ name: "Careers", path: "/careers" }])} />
-      <PageHero label="Careers" title="Build what's next for Africa, with us." image={photo("collab")} intro="We're a small, senior team that values craft, ownership and kindness. Remote-friendly, Nigeria-first." />
+      <PageHero label="Careers" title="Build what's next for Africa, with us." highlight={["with", "us."]} image={photo("collab")} intro="We're a small, senior team that values craft, ownership and kindness. Remote-friendly, Nigeria-first." />
       <section className="container-x section-y" aria-labelledby="roles-heading">
         <SectionHeading id="roles-heading" label="Open positions" title={jobs.length === 1 ? "1 open role" : `${jobs.length} open roles`} />
         {jobs.length === 0 ? (
