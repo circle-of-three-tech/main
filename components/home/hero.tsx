@@ -33,7 +33,7 @@ export function Hero({ services }: { services: Service[] }) {
       </div>
 
       <div className="container-x flex flex-col items-center text-center">
-        <p className="hud-label hero-fade">Software company · Lagos, Nigeria</p>
+        {/* <p className="hud-label hero-fade">Software company </p> */}
         <h1
           id="hero-heading"
           className="mt-8 font-display text-[clamp(3.2rem,10.4vw,10rem)] font-light leading-[0.9] tracking-[-0.055em]"
@@ -45,7 +45,7 @@ export function Hero({ services }: { services: Service[] }) {
             className="!-mb-[0.2em] !pb-[0.2em]"
             lines={[
               <span key="a" className="silver-a">
-                Nigerian software,
+                Software,
               </span>,
               <span key="b" className="silver-b">
                 engineered for
@@ -57,7 +57,7 @@ export function Hero({ services }: { services: Service[] }) {
           />
         </h1>
         <p className="hero-fade mt-10 max-w-xl text-lg leading-relaxed text-muted md:text-xl" style={fade(0.6)}>
-          Circle of Three Technologies designs and builds custom software, web platforms, mobile apps and AI systems for organisations in Nigeria, across
+          Circle of Three Technologies designs and builds custom software, web platforms, mobile apps and AI systems for organisations across
           Africa and beyond.
         </p>
         <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3" style={fade(0.75)}>
