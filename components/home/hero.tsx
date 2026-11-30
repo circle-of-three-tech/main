@@ -37,7 +37,7 @@ export function Hero({ services }: { services: Service[] }) {
         <h1
           id="hero-heading"
           className="mt-8 font-display text-[clamp(3.2rem,10.4vw,10rem)] font-light leading-[0.9] tracking-[-0.055em]"
-          aria-label="Nigerian software, engineered for the world."
+          aria-label="Software, engineered for the world."
         >
           <MaskLines
             delay={0.15}

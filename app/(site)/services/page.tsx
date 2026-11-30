@@ -13,7 +13,7 @@ import { photo } from "@/lib/photos";
 export const metadata: Metadata = pageMetadata({
   title: "Software Development Services in Nigeria",
   description:
-    "Custom software development, web development, mobile apps, AI automation, cloud & DevOps and UI/UX design from Circle of Three Technologies, a Nigerian software company serving clients worldwide.",
+    "Custom software development, web development, mobile apps, AI automation, cloud & DevOps and UI/UX design from Circle of Three Technologies, a software company serving clients worldwide.",
   path: "/services",
   keywords: ["software development services", "software development company Nigeria", "IT services Nigeria"],
 });

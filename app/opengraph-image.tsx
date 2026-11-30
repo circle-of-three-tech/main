@@ -5,5 +5,5 @@ export const size = ogSize;
 export const contentType = "image/png";
 
 export default function Image() {
-  return renderOg({ eyebrow: "Build · Scale · Transform", title: "Nigerian software, engineered for the world." });
+  return renderOg({ eyebrow: "Build · Scale · Transform", title: "Software, engineered for the world." });
 }

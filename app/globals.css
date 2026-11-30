@@ -265,7 +265,7 @@ p {
   background-clip: text;
   color: transparent;
 }
-/* Second clause of a headline: same face, lighter, in a brushed-silver fade ("Nigerian software, *engineered*…"). */
+/* Second clause of a headline: same face, lighter, in a brushed-silver fade ("Software, *engineered*…"). */
 @utility text-highlight {
   font-weight: 300;
   background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 76%, var(--ink)), color-mix(in oklab, var(--fg) 56%, var(--ink))); /* >=3.5:1 at the light end */
