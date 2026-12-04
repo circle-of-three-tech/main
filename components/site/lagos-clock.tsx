@@ -15,7 +15,7 @@ export function LagosClock({ className }: { className?: string }) {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <p className={cn("font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted", className)}>
+    <p className={cn("text-xs font-semibold uppercase tracking-[0.1em] text-muted", className)}>
       <span className="block">Lagos, Nigeria</span>
       <span className="mt-1 flex items-center gap-2 text-fg">
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-cyan [animation:blink_2s_ease-in-out_infinite]" />

@@ -45,13 +45,13 @@ export default async function AboutPage() {
 
       <section className="container-x section-y grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] shadow-[0_40px_80px_-40px_rgb(27_27_27/0.35)] md:rounded-[40px]">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md shadow-[0_40px_80px_-40px_rgb(27_27_27/0.35)] md:rounded-md">
             <ParallaxImage src={photo("team").src} alt={photo("team").alt} sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
         </Reveal>
         <div>
           <SectionLabel>Our story</SectionLabel>
-          <SplitReveal text="Why the circle of three?" className="mt-4 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.04em]" />
+          <SplitReveal text="Why the circle of three?" className="mt-4 font-display text-[clamp(2rem,4.2vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.02em]" />
           <div className="prose-co3 mt-6">
             <p>
               Our mark is three cubes held inside a circle. Each cube is a discipline: <strong>design</strong> that makes software human, <strong>engineering</strong> that makes it
@@ -98,7 +98,7 @@ export default async function AboutPage() {
             {team.map((m, i) => (
               <li key={m.id}>
                 <Reveal delay={(i % 4) * 0.08}>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-indigo">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-indigo">
                     {m.photo ? (
                       <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                     ) : (

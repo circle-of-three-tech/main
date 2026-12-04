@@ -1,69 +1,62 @@
-"use client";
-
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
-import { Check } from "lucide-react";
+import { Check, Globe2, MapPin, Clock } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { LagosClock } from "@/components/site/lagos-clock";
-import { SectionLabel } from "@/components/site/ui";
 import { photo } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 
 const POINTS = [
-  "Senior engineers and designers based in Nigeria",
-  "Lagos time (WAT) overlaps the full European working day",
-  "Built for African realities: networks, payments, devices and regulation",
+  { Icon: MapPin, title: "Senior team in Nigeria", body: "Engineers and designers who own the work end to end." },
+  { Icon: Clock, title: "Overlaps Europe's day", body: "Lagos time (WAT) covers the full European working day." },
+  { Icon: Globe2, title: "Built for African realities", body: "Networks, payments, devices and regulation, without compromise." },
 ];
 
 /**
- * "Built in Lagos": the section pins while an aerial photo of Lagos opens from a small circle to fill the screen
- * (the circle of the logo), the headline scaling down over it, then the supporting points.
+ * "Built in Lagos": a wide photo of the city with a strip of numbered cards along its lower edge (the middle one in
+ * yellow) and a black panel with the live Lagos clock.
  */
 export function ImageBand() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
   const city = photo("lagos");
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const radius = useTransform(scrollYProgress, [0, 0.7], [14, 75]);
-  const clipPath = useTransform(radius, (r) => `circle(${r}% at 50% 50%)`);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1.3, 1]);
-  const titleScale = useTransform(scrollYProgress, [0, 0.6], [1, 0.82]);
-  const ringOpacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
-  const pointsOpacity = useTransform(scrollYProgress, [0.55, 0.8], [0, 1]);
-  const pointsY = useTransform(scrollYProgress, [0.55, 0.8], [40, 0]);
-
   return (
-    <section ref={ref} aria-labelledby="base-heading" className="relative h-[260vh]">
-      <div className="on-dark sticky top-0 h-screen overflow-hidden bg-band">
-        <motion.div className="on-photo absolute inset-0" style={{ clipPath: reduce ? "none" : clipPath }}>
-          <motion.div className="absolute inset-0" style={{ scale: reduce ? 1 : imgScale }}>
-            <Image src={city.src} alt={city.alt} fill placeholder="blur" sizes="100vw" className="object-cover" />
-          </motion.div>
-          <div aria-hidden className="absolute inset-0 bg-black/55" />
-        </motion.div>
-        <motion.div aria-hidden style={{ opacity: reduce ? 0 : ringOpacity }} className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[34vmax] -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan/40 [animation:spin_30s_linear_infinite] [border-style:dashed]" />
+    <section aria-labelledby="base-heading" className="on-photo relative isolate overflow-hidden bg-band">
+      <Image src={city.src} alt={city.alt} fill placeholder="blur" sizes="100vw" className="-z-20 object-cover" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/55 to-black/30" />
 
-        <div className="on-photo relative flex h-full flex-col items-center justify-center px-4 text-center">
-          <SectionLabel index="04">Our base</SectionLabel>
-          <motion.h2
-            id="base-heading"
-            style={{ scale: reduce ? 1 : titleScale }}
-            className="mt-6 font-display text-[clamp(3rem,10vw,10rem)] font-normal leading-[0.88] tracking-[-0.06em]"
-          >
-            Built in Lagos.
-            <span className="text-highlight block">Delivered worldwide.</span>
-          </motion.h2>
-          <motion.div style={reduce ? undefined : { opacity: pointsOpacity, y: pointsY }} className="mt-12 flex flex-col items-center gap-8">
-            <ul className="flex max-w-4xl flex-wrap justify-center gap-3">
-              {POINTS.map((p) => (
-                <li key={p} className="glass-dark flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm">
-                  <Check className="h-4 w-4 shrink-0 text-cyan" aria-hidden />
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <LagosClock className="text-center [&>span]:justify-center" />
-          </motion.div>
+      <div className="container-x pb-0 pt-24 md:pt-36">
+        <div className="max-w-3xl">
+          <p className="hud-label">Our base</p>
+          <h2 id="base-heading" className="mt-5 font-display text-[clamp(2.4rem,6vw,5rem)] font-light leading-[1.02] tracking-[-0.03em]">
+            Built in Lagos. <span className="text-highlight">Delivered worldwide.</span>
+          </h2>
         </div>
+
+        <ul className="mt-14 grid md:mt-20 md:grid-cols-2 lg:grid-cols-4">
+          {POINTS.map(({ Icon, title, body }, i) => (
+            <li key={title}>
+              <Reveal delay={i * 0.08} blur={false} className="h-full">
+                <div className={cn("h-full p-7 md:p-8", i === 1 ? "on-signal bg-cyan" : "bg-black/55 backdrop-blur-md")}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-sm font-bold">{String(i + 1).padStart(2, "0")}</span>
+                    <Icon className={cn("h-5 w-5", i === 1 ? "text-fg" : "text-signal")} aria-hidden />
+                  </div>
+                  <h3 className="mt-6 font-display text-xl font-semibold">{title}</h3>
+                  <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{body}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+          <li>
+            <Reveal delay={0.24} blur={false} className="h-full">
+              <div className="flex h-full flex-col justify-between gap-6 bg-band p-7 md:p-8">
+                <p className="flex items-start gap-2.5 font-display text-xl font-semibold leading-snug">
+                  <Check className="mt-1 h-5 w-5 shrink-0 text-signal" aria-hidden />
+                  Working with teams at home and around the world
+                </p>
+                <LagosClock />
+              </div>
+            </Reveal>
+          </li>
+        </ul>
       </div>
     </section>
   );

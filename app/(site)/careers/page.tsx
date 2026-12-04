@@ -30,7 +30,7 @@ export default async function CareersPage() {
             No open roles right now. Send your portfolio to <a className="font-medium text-fg underline underline-offset-4" href={`mailto:${settings.email}`}>{settings.email}</a> and we&apos;ll reach out when something fits.
           </p>
         ) : (
-          <ul className="mt-10 divide-y divide-line overflow-hidden rounded-[28px] border border-line bg-surface md:rounded-[32px]">
+          <ul className="mt-10 divide-y divide-line overflow-hidden rounded-md border border-line bg-surface md:rounded-md">
             {jobs.map((job, i) => (
               <li key={job.id}>
                 <Reveal delay={i * 0.06} y={16}>

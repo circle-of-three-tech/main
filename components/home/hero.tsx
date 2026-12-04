@@ -1,114 +1,188 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Fragment, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ButtonLink } from "@/components/site/ui";
-import { MaskLines } from "@/components/motion/mask-text";
-import { Magnetic } from "@/components/motion/magnetic";
-import { heroArt } from "@/lib/photos";
+import { photo, type Photo } from "@/lib/photos";
 import { cn } from "@/lib/utils";
-import { OrbitSystem } from "./orbit-system";
 
-type Service = { slug: string; title: string; tagline: string; icon: string };
+/** A headline is a list of runs: `light` lead-in words, `bold` words, and one `accent` word in signal yellow. */
+type Run = { t: string; w: "light" | "bold" | "accent"; br?: boolean };
+type Slide = { eyebrow: string; title: Run[]; body: string; image: Photo };
 
-const fade = (s: number) => ({ animationDelay: `${s}s` });
-
-/** Card tones, in order: brushed steel, mist, graphite. Photos are toned into the first two. */
-const TONES = [
-  { fill: "tone-steel", img: "mix-blend-luminosity opacity-70" },
-  { fill: "tone-mist", img: "mix-blend-luminosity opacity-60 grayscale" },
-  { fill: "tone-graphite", img: "opacity-70 saturate-[0.3]" },
+const SLIDES: Slide[] = [
+  {
+    eyebrow: "Software development company in Lagos",
+    title: [
+      { t: "Software", w: "light" },
+      { t: "engineered", w: "accent", br: true },
+      { t: "for the", w: "light" },
+      { t: "world.", w: "bold" },
+    ],
+    body: "Circle of Three Technologies designs and builds custom software, web platforms, mobile apps and AI systems for organisations across Africa and beyond.",
+    image: photo("team"),
+  },
+  {
+    eyebrow: "Cloud, data and AI",
+    title: [
+      { t: "Systems that", w: "light" },
+      { t: "learn", w: "accent", br: true },
+      { t: "and", w: "light" },
+      { t: "scale.", w: "bold" },
+    ],
+    body: "Applied AI, automation and resilient cloud infrastructure that turn manual processes into tools your team enjoys using.",
+    image: photo("datacenter"),
+  },
+  {
+    eyebrow: "Design-led engineering",
+    title: [
+      { t: "Products", w: "light" },
+      { t: "people", w: "accent", br: true },
+      { t: "actually", w: "light" },
+      { t: "adopt.", w: "bold" },
+    ],
+    body: "Research, prototypes and interfaces tested with real users before a line of production code is written.",
+    image: photo("workspace"),
+  },
 ];
 
-/**
- * Home hero, after an industrial product page: a centred, oversized light headline that fades to silver over a faint
- * line-drawn orbit "blueprint", then three tall tonal cards (one per lead service) rising from the bottom edge.
- * All motion is CSS from first paint; the copy is in the HTML.
- */
-export function Hero({ services }: { services: Service[] }) {
-  const lead = services.slice(0, 3);
-  return (
-    <section aria-labelledby="hero-heading" className="relative isolate overflow-hidden pt-32 md:pt-40">
-      <div aria-hidden className="blueprint absolute left-1/2 top-[4rem] -z-10 w-[min(120vw,1100px)] -translate-x-1/2 md:top-[2rem]">
-        <OrbitSystem className="w-full" markClassName="opacity-25 grayscale" />
-      </div>
+const INTERVAL = 7000;
+const ease = [0.16, 1, 0.3, 1] as const;
 
-      <div className="container-x flex flex-col items-center text-center">
-        {/* <p className="hud-label hero-fade">Software company </p> */}
-        <h1
-          id="hero-heading"
-          className="mt-8 font-display text-[clamp(3.2rem,10.4vw,10rem)] font-light leading-[0.9] tracking-[-0.055em]"
-          aria-label="Software, engineered for the world."
-        >
-          <MaskLines
-            delay={0.15}
-            step={0.12}
-            className="!-mb-[0.2em] !pb-[0.2em]"
-            lines={[
-              <span key="a" className="silver-a">
-                Software
-              </span>,
-              <span key="b" className="silver-b">
-                engineered for
-              </span>,
-              <span key="c" className="silver-c">
-                the world.
-              </span>,
-            ]}
+function Headline({ runs }: { runs: Run[] }) {
+  return (
+    <>
+      {runs.map((r, i) => (
+        <Fragment key={i}>
+          <span className={cn(r.w === "light" && "font-light", r.w === "bold" && "font-semibold", r.w === "accent" && "font-semibold text-signal")}>{r.t}</span>
+          {r.br ? <br /> : i < runs.length - 1 && " "}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Home hero: a full-width photo slider under the header. Each slide has a small eyebrow led by a yellow rule, a
+ * two-weight headline with one word in yellow, a short paragraph and two buttons. Slides cross-fade with a slow zoom,
+ * advance on their own (paused on hover, focus or reduced motion) and can be stepped with the arrows or the dots.
+ * The active slide's headline is the page's h1 (the first is server-rendered).
+ */
+export function Hero() {
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  const go = (d: number) => setActive((i) => (i + d + SLIDES.length) % SLIDES.length);
+
+  useEffect(() => {
+    if (reduce || held) return;
+    const id = window.setTimeout(() => !document.hidden && setActive((i) => (i + 1) % SLIDES.length), INTERVAL);
+    return () => window.clearTimeout(id);
+  }, [active, held, reduce]);
+
+  const s = SLIDES[active];
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Introduction"
+      className="on-photo relative isolate flex min-h-[640px] items-center overflow-hidden bg-band pb-24 pt-[calc(var(--header-h)+3rem)] md:h-[min(100svh,880px)] md:pb-28"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocusCapture={() => setHeld(true)}
+      onBlurCapture={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+    >
+      {SLIDES.map((sl, i) => (
+        <div key={i} aria-hidden className={cn("absolute inset-0 -z-20 transition-opacity duration-[1.2s] ease-out", i === active ? "opacity-100" : "opacity-0")}>
+          <Image
+            src={sl.image.src}
+            alt=""
+            fill
+            priority={i === 0}
+            placeholder="blur"
+            sizes="100vw"
+            className={cn("object-cover", i === active && !reduce && "ken-burns-slow")}
           />
-        </h1>
-        <p className="hero-fade mt-10 max-w-xl text-lg leading-relaxed text-muted md:text-xl" style={fade(0.6)}>
-          Circle of Three Technologies designs and builds custom software, web platforms, mobile apps and AI systems for organisations across
-          Africa and beyond.
-        </p>
-        <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3" style={fade(0.75)}>
-          <Magnetic>
-            <ButtonLink href="/contact">Start a project</ButtonLink>
-          </Magnetic>
-          <ButtonLink href="/portfolio" variant="ghost" arrow={false}>
-            View our work
-          </ButtonLink>
+        </div>
+      ))}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-black/60" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-black/70 via-black/20 to-transparent" />
+
+      <div className="container-x">
+        <div className="max-w-3xl lg:ml-[12%]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
+              transition={{ duration: 0.7, ease }}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${active + 1} of ${SLIDES.length}`}
+            >
+              <p className="hud-label hero-fade text-white">{s.eyebrow}</p>
+              <h1
+                id="hero-heading"
+                className="mt-6 font-display text-[clamp(2.9rem,7.4vw,6.4rem)] leading-[1] tracking-[-0.03em]"
+              >
+                <Headline runs={s.title} />
+              </h1>
+              <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">{s.body}</p>
+              <div className="mt-9 flex flex-wrap items-center gap-3">
+                <ButtonLink href="/contact" variant="accent">
+                  Start a project
+                </ButtonLink>
+                <ButtonLink href="/portfolio" variant="light" arrow={false}>
+                  View our work
+                </ButtonLink>
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
-      {lead.length > 0 && (
-        <ul className="container-x mt-20 grid gap-2 md:mt-28 md:grid-cols-3 md:gap-2.5">
-          {lead.map((s, i) => {
-            const art = heroArt(s.slug);
-            const tone = TONES[i % TONES.length];
-            return (
-              <li key={s.slug} className="rise-in" style={fade(0.9 + i * 0.12)}>
-                <Link
-                  href={`/services/${s.slug}`}
-                  className={cn(
-                    "on-dark group relative isolate flex h-[440px] flex-col overflow-hidden rounded-[28px] p-7 text-fg md:h-[560px] md:rounded-b-none md:rounded-t-[40px] md:p-8",
-                    tone.fill,
-                  )}
-                >
-                  <div className="relative z-10 max-w-[19rem]">
-                    <h2 className="font-display text-[1.7rem] font-normal leading-tight tracking-[-0.03em]">{s.title}</h2>
-                    <p className="mt-3 text-[0.95rem] leading-snug text-muted">{s.tagline}</p>
-                  </div>
-                  <span className="relative z-10 mt-auto flex h-11 w-11 items-center justify-center self-end rounded-full bg-black/35 backdrop-blur-md transition-[transform,background-color] duration-500 group-hover:rotate-45 group-hover:bg-black/60">
-                    <ArrowUpRight className="h-5 w-5" aria-hidden />
-                  </span>
-                  <Image
-                    src={art.src}
-                    alt=""
-                    fill
-                    priority={i === 0}
-                    placeholder="blur"
-                    sizes="(min-width: 768px) 33vw, 92vw"
-                    className={cn(
-                      "-z-10 object-cover [mask-image:linear-gradient(180deg,transparent_28%,black_70%)] transition-transform duration-[1.4s] ease-out group-hover:scale-105",
-                      tone.img,
-                    )}
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* Arrows */}
+      {[
+        { d: -1, label: "Previous slide", Icon: ChevronLeft, side: "left-3 md:left-6" },
+        { d: 1, label: "Next slide", Icon: ChevronRight, side: "right-3 md:right-6" },
+      ].map(({ d, label, Icon, side }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={() => go(d)}
+          aria-label={label}
+          className={cn(
+            "absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 text-white transition-colors duration-300 hover:border-cyan hover:bg-cyan hover:text-[#111] md:flex",
+            side,
+          )}
+        >
+          <Icon className="h-5 w-5" aria-hidden />
+        </button>
+      ))}
+
+      {/* Dots and counter */}
+      <div className="container-x absolute inset-x-0 bottom-8 flex items-center justify-between gap-6">
+        <div className="flex items-center gap-2.5">
+          {SLIDES.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === active}
+              className="group flex h-6 cursor-pointer items-center"
+            >
+              <span className={cn("block h-[3px] rounded-full transition-[width,background-color] duration-500", i === active ? "w-10 bg-cyan" : "w-5 bg-white/40 group-hover:bg-white")} />
+            </button>
+          ))}
+        </div>
+        <p className="font-display text-sm tabular-nums text-muted">
+          <span className="text-lg font-semibold text-white">{String(active + 1).padStart(2, "0")}</span> / {String(SLIDES.length).padStart(2, "0")}
+        </p>
+      </div>
     </section>
   );
 }

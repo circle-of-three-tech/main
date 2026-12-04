@@ -59,16 +59,16 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
   return (
     <article>
       <JsonLd data={[projectJsonLd(project), breadcrumbJsonLd([{ name: "Portfolio", path: "/portfolio" }, { name: project.title, path: `/portfolio/${project.slug}` }])]} />
-      <header className="relative overflow-hidden rounded-b-[40px] border-b border-line bg-indigo pb-36 pt-36 md:rounded-b-[64px] md:pb-52 md:pt-48">
-        <div aria-hidden className="pointer-events-none absolute -right-[15vw] -top-[25vw] h-[60vw] w-[60vw] rounded-full border border-line" />
+      <header className="on-dark relative overflow-hidden bg-band pb-36 pt-[calc(var(--header-h)+3.5rem)] md:pb-52 md:pt-[calc(var(--header-h)+5rem)]">
+        <div aria-hidden className="pointer-events-none absolute right-0 top-[var(--header-h)] hidden h-28 w-28 bg-cyan md:block" />
         <div className="container-x relative">
-          <Link href="/portfolio" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
+          <Link href="/portfolio" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-cyan">
             <ArrowLeft className="h-4 w-4" /> All work
           </Link>
           <p className="hud-label mt-8 flex! w-fit">
             {project.category} · {project.year}
           </p>
-          <RiseText text={project.title} className="mt-5 font-display text-[clamp(3rem,8vw,7.5rem)] font-normal leading-[0.92] tracking-[-0.055em]" />
+          <RiseText text={project.title} className="mt-5 font-display text-[clamp(3rem,7vw,6.5rem)] font-semibold leading-[0.98] tracking-[-0.02em]" />
           <Reveal delay={0.08}>
             <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">{project.summary}</p>
           </Reveal>
@@ -92,7 +92,7 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
 
       <section className="container-x grid gap-16 py-20 lg:grid-cols-12">
         <aside className="lg:col-span-4">
-          <dl className="divide-y divide-line rounded-[28px] border border-line bg-surface lg:sticky lg:top-28">
+          <dl className="divide-y divide-line rounded-md border border-line bg-surface lg:sticky lg:top-28">
             {facts.map((f) => (
               <div key={f.k} className="px-6 py-5">
                 <dt className="text-sm text-muted">{f.k}</dt>
@@ -115,11 +115,11 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
           <SectionLabel>Case study</SectionLabel>
           <div className="prose-co3 mt-5" dangerouslySetInnerHTML={{ __html: sanitize(project.content) }} />
           {project.metrics.length > 0 && (
-            <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[28px] border border-line bg-line">
+            <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
               {project.metrics.map((m) => (
                 <div key={m.label} className="flex flex-col-reverse bg-surface p-6">
                   <dt className="mt-1 text-sm text-muted">{m.label}</dt>
-                  <dd className="font-display text-4xl font-bold tracking-[-0.045em]">{m.value}</dd>
+                  <dd className="font-display text-4xl font-semibold tracking-[-0.02em]">{m.value}</dd>
                 </div>
               ))}
             </dl>
@@ -127,7 +127,7 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
           {project.gallery.length > 0 && (
             <div className="mt-12 grid gap-6">
               {project.gallery.map((src, i) => (
-                <div key={src} className="relative aspect-[16/10] overflow-hidden rounded-[28px] border border-line">
+                <div key={src} className="relative aspect-[16/10] overflow-hidden rounded-md border border-line">
                   <Image src={src} alt={`${project.title} screen ${i + 1}`} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" />
                 </div>
               ))}
@@ -141,7 +141,7 @@ async function ProjectContent({ params }: { params: PageProps<"/portfolio/[slug]
           <Link href={`/portfolio/${next.slug}`} className="group flex items-center justify-between gap-6 border-y border-line py-12 md:py-16">
             <div>
               <p className="text-sm text-muted">Next project</p>
-              <p className="mt-2 font-display text-4xl font-medium tracking-[-0.05em] transition-colors duration-500 group-hover:text-cyan md:text-7xl">{next.title}</p>
+              <p className="mt-2 font-display text-4xl font-semibold tracking-[-0.02em] transition-colors duration-500 group-hover:text-signal md:text-6xl">{next.title}</p>
             </div>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong transition-colors group-hover:border-fg group-hover:bg-fg group-hover:text-ink">
               <ArrowUpRight className="h-5 w-5" />

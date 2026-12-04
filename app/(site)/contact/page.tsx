@@ -47,8 +47,8 @@ export default async function ContactPage() {
         <aside aria-label="Contact details" className="order-first space-y-3 lg:order-none lg:col-span-4 lg:col-start-9 xl:col-span-5 xl:col-start-8">
           {channels.map(({ Icon, label, value, href }, i) => (
             <Reveal key={label} delay={i * 0.08}>
-              <div className="flex items-start gap-4 rounded-[24px] bg-indigo p-5 md:p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fg text-ink">
+              <div className="flex items-start gap-4 rounded-md bg-indigo p-5 md:p-6">
+                <span className="icon-tile h-11 w-11">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div>

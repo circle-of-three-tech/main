@@ -4,7 +4,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink, SectionLabel } from "@/components/site/ui";
 import type { Photo } from "@/lib/photos";
 
-/** Tall photo band with scroll parallax, a teal-tinted fade and a short statement that rises in. */
+/** Tall photo band with scroll parallax, a dark fade, a yellow corner block and a short statement that rises in. */
 export function ParallaxBand({
   image,
   eyebrow,
@@ -19,16 +19,17 @@ export function ParallaxBand({
   cta?: { href: string; label: string };
 }) {
   return (
-    <section className="px-2 py-6 md:px-4 md:py-10" aria-label={eyebrow}>
-      <div className="on-photo relative isolate flex min-h-[560px] items-end overflow-hidden rounded-[28px] bg-band text-fg md:min-h-[720px] md:rounded-[44px]">
+    <section aria-label={eyebrow}>
+      <div className="on-photo relative isolate flex min-h-[520px] items-end overflow-hidden bg-band text-fg md:min-h-[640px]">
         <ParallaxImage src={image.src} alt={image.alt} speed={0.2} sizes="100vw" className="-z-20" imageClassName="saturate-[0.7]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-tr from-black/90 via-black/50 to-[rgb(13_143_130/0.15)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-tr from-black/90 via-black/60 to-black/20" />
+        <div aria-hidden className="absolute right-0 top-0 hidden h-28 w-28 bg-cyan md:block" />
         <div className="container-x py-12 md:py-20">
           <div className="max-w-3xl">
             <Reveal blur={false}>
               <SectionLabel>{eyebrow}</SectionLabel>
             </Reveal>
-            <MaskReveal lines={[title]} className="mt-6 font-display text-[clamp(2.25rem,5.4vw,5rem)] font-normal leading-[0.98] tracking-[-0.05em]" />
+            <MaskReveal lines={[title]} className="mt-6 font-display text-[clamp(2.25rem,5vw,4.4rem)] font-light leading-[1.04] tracking-[-0.03em]" />
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{body}</p>
               {cta && (

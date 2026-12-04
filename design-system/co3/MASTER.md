@@ -1,36 +1,30 @@
-# Co3 Design Direction: "Alloy" (takes precedence over everything below)
+# Co3 Design Direction: "Signal" (takes precedence over everything below)
 
-**Reference:** an industrial product page (Dribbble upload 49305203): a pale machined-grey canvas, grouped pill
-navigation, an oversized light headline that fades to silver, and tall rounded cards in steel, mist and graphite.
-Calm, precise and monochrome, with the logo's teal used sparingly as a signal colour.
+**Reference:** a corporate agency template (ui/d0006383d5535b8dcbc1a741b0e21eac.webp): white canvas, signal yellow and
+black, a dark photo hero slider, yellow icon tiles on white cards, a black services band, a yellow marquee strip.
 
-## Palette (`:root` in app/globals.css; the dashboard keeps its own light theme via `.studio`)
+## Palette (`:root` in app/globals.css; the dashboard keeps its own theme via `.studio`)
 | Token | Value | Use |
 |---|---|---|
-| `--ink` | `#E4E4E4` | Page canvas |
-| `--indigo` / `--surface` / `--circuit` | `#D9D9D9` / `#DBDBDB` / `#CDCDCD` | Pills, cards, active pill |
-| `--fg` / `--muted` | `#121212` / `#5A5A5A` (5.4:1) | Text / secondary text |
-| `--cyan` | `#086B5F` | **Accent teal**: labels, nodes, progress, `accent` buttons (white text) |
-| `--violet` / `--spark` | `#A63C1A` / `#E0582F` | Warm accent, very sparingly |
-| `--glass` | grey 72% + blur | Header pill groups |
-| `--tone-steel` / `--tone-mist` / `--tone-graphite` | vertical gradients | Tonal cards (`tone-*` utilities, always with `.on-dark`) |
+| `--ink` / `--indigo` / `--surface` | `#FFFFFF` / `#F4F4F2` / `#FFFFFF` | Canvas / alternate sections / cards |
+| `--fg` / `--muted` | `#111111` / `#5B5B5B` (6.8:1) | Text / secondary text |
+| `--cyan` | `#FFD400` | **Signal yellow, fills only**: buttons, icon tiles, bands, markers, bars |
+| `--signal` (`text-signal`) | `#856600` (5.4:1) | Accent **text** on light; yellow inside `.on-dark` |
+| `--band` | `#0F0F0F` | Black sections, footer, utility bar |
 
-`.on-dark` / `.on-photo` flip a subtree to light-on-dark (and a bright teal). The footer is a graphite block with rounded top corners.
+Scopes: `.on-dark` / `.on-photo` (light-on-dark, yellow accents), `.on-signal` (black on a yellow fill), `.on-light`
+(back to light tokens inside a dark band). Never set small text in yellow on white.
 
 ## Type
-- **Display:** Inter Tight, light (300) for hero and page titles, regular (400) for section titles; tracking −0.035 to −0.055em.
-- **Accent:** `text-highlight` is the same face at 300 in a silver fade (no serif). The home headline steps down per line (`silver-a/b/c`, min ~3:1).
-- **Labels:** JetBrains Mono uppercase 0.7rem, 0.16em tracking (`hud-label` with a small teal node).
+- **Display:** Jost. Headlines mix a light (300) lead-in with semibold words; `text-highlight` = bold with a yellow marker underline (yellow text on dark).
+- **Labels:** `hud-label`: bold uppercase sans, 0.14em tracking, led by a short yellow rule.
 - **Body:** Manrope.
 
 ## Components
-- **Buttons:** `primary` = black pill, `accent` = teal pill, `ghost` = hairline pill that fills black on hover.
-- **Header:** logo in its own pill, nav in a pill group with a darker capsule on the active link, black CTA.
-- **Cards:** 28–40px radius; tonal cards put title/description at the top and the photo below, toned into the fill (luminosity blend), with controls on dark frosted chips.
-
-## Motion
-Unchanged from "Orbit" (iris page transition, masked line rises, scroll words, pinned services reel, stacking work cards),
-except the home orbit is now a hairline "blueprint" drawing that flashes in, then settles behind the headline.
+- **Buttons:** squared (`rounded-md`). `primary` black → yellow on hover, `accent` yellow → black, `ghost` hairline, `light` white outline for photos.
+- **Header:** black utility bar (address, email, hours) + white bar: logo, nav with yellow underline, WhatsApp number, black CTA, yellow grid tile that opens a side panel.
+- **Cards:** white, `card-shadow`, small radius, `icon-tile` (yellow square), a yellow rule drawn across the top on hover.
+- **Page heroes:** dark photo banner with breadcrumb and a yellow corner block.
 
 ---
 

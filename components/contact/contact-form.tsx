@@ -47,7 +47,7 @@ export function ContactForm({ services }: { services: string[] }) {
   return (
     <AnimatePresence mode="wait">
       {state.ok ? (
-        <motion.div ref={done} key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center rounded-[32px] border border-line bg-surface p-12 text-center" role="status">
+        <motion.div ref={done} key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center rounded-md border border-line bg-surface p-12 text-center" role="status">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-ok/15 text-ok">
             <Check className="h-7 w-7" />
           </span>
@@ -55,7 +55,7 @@ export function ContactForm({ services }: { services: string[] }) {
           <p className="mt-3 max-w-sm text-muted">{state.message ?? "Thanks! We'll be in touch shortly."}</p>
         </motion.div>
       ) : (
-        <motion.form key="form" action={action} exit={{ opacity: 0, y: -20 }} className="relative space-y-7 rounded-[28px] border border-line bg-surface p-6 shadow-[0_30px_60px_-40px_rgb(27_27_27/0.3)] md:rounded-[36px] md:p-10" noValidate>
+        <motion.form key="form" action={action} exit={{ opacity: 0, y: -20 }} className="relative space-y-7 rounded-md border border-line bg-surface p-6 shadow-[0_30px_60px_-40px_rgb(27_27_27/0.3)] md:rounded-md md:p-10" noValidate>
           <div>
             <h2 className="font-display text-2xl font-bold tracking-[-0.03em]">Tell us about your project</h2>
             <p className="mt-1 text-sm text-muted">Fields marked * are required.</p>

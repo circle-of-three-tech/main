@@ -61,7 +61,7 @@ async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["para
   return (
     <article>
       <JsonLd data={[articleJsonLd(post), breadcrumbJsonLd([{ name: "Insights", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])]} />
-      <header className="container-x max-w-4xl pb-12 pt-36 md:pt-48">
+      <header className="container-x max-w-4xl pb-12 pt-[calc(var(--header-h)+3.5rem)] md:pt-[calc(var(--header-h)+5rem)]">
         <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-fg">
           <ArrowLeft className="h-4 w-4" /> All insights
         </Link>
@@ -72,7 +72,7 @@ async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["para
           <span aria-hidden>·</span>
           <span>{post.readingTime} min read</span>
         </div>
-        <RiseText text={post.title} className="mt-4 font-display text-[clamp(2.25rem,5vw,4rem)] font-bold leading-[1.03] tracking-[-0.045em]" />
+        <RiseText text={post.title} className="mt-4 font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.06] tracking-[-0.02em]" />
         <Reveal delay={0.08}>
           <p className="mt-5 text-xl leading-relaxed text-muted">{post.excerpt}</p>
         </Reveal>
@@ -86,7 +86,7 @@ async function PostContent({ params }: { params: PageProps<"/blog/[slug]">["para
 
       <div className="container-x">
         <ViewTransition name={`post-${post.slug}`} share="morph" default="none">
-          <div className="relative aspect-[21/9] overflow-hidden rounded-[28px] bg-indigo shadow-[0_40px_80px_-40px_rgb(27_27_27/0.35)] md:rounded-[40px]">
+          <div className="relative aspect-[21/9] overflow-hidden rounded-md bg-indigo shadow-[0_40px_80px_-40px_rgb(27_27_27/0.35)] md:rounded-md">
             <ParallaxImage src={post.coverImage ?? fallbackPhoto(post.slug).src} alt={post.title} sizes="(min-width: 1280px) 1240px, 100vw" priority />
           </div>
         </ViewTransition>

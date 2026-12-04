@@ -4,34 +4,47 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Clock, Mail, MapPin, MessageCircle, X } from "lucide-react";
 import { useOnChange } from "@/lib/hooks";
 import { LogoLink } from "@/components/brand/logo-link";
-import { Magnetic } from "@/components/motion/magnetic";
 import { LagosClock } from "@/components/site/lagos-clock";
 import { buttonClass } from "@/components/site/ui";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { cn, whatsappUrl } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+export type HeaderContact = { email: string; phone: string; address: string; country: string };
+
+/** Four-dot grid glyph for the menu tile. */
+function GridGlyph({ open }: { open: boolean }) {
+  if (open) return <X className="h-5 w-5" aria-hidden />;
+  return (
+    <span aria-hidden className="grid grid-cols-3 gap-[3px]">
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} className="h-[4px] w-[4px] rounded-[1px] bg-current" />
+      ))}
+    </span>
+  );
+}
+
 /**
- * Fixed top bar: logo, a glass nav pill whose highlight glides between links, and a magnetic "Start a project" button.
- * It tucks away while scrolling down and returns on scroll up. On small screens the menu opens as a full-screen circle
- * expanding from the menu button.
+ * Fixed header in two tiers: a slim black utility bar (address, email, hours) on large screens, then a white bar with
+ * the logo, the primary nav (yellow underline on the active link), a WhatsApp number, a "Start a project" button and a
+ * yellow menu tile. The bar tucks away while scrolling down and returns on scroll up. The tile opens a side panel with
+ * the full navigation and contact details.
  */
-export function SiteHeader() {
+export function SiteHeader({ contact }: { contact: HeaderContact }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
+    setScrolled(y > 40);
     if (y < 240 || y < prev - 4) setHidden(false);
     else if (y > prev + 4 && !open) setHidden(true);
   });
@@ -49,115 +62,178 @@ export function SiteHeader() {
   }, [open]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const current = site.nav.find((i) => isActive(i.href))?.href ?? null;
-  const lit = hover ?? current;
+  const wa = whatsappUrl(contact.phone);
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 [view-transition-name:site-chrome]">
-      <motion.div
-        className="container-x pointer-events-auto relative z-10 flex h-20 items-center justify-between gap-4 md:h-24"
-        animate={{ y: hidden && !reduce ? "-110%" : "0%" }}
-        transition={{ duration: 0.6, ease }}
-      >
-        <div className="flex items-center gap-1.5">
-          <div className={cn("rounded-full py-1.5 pl-1.5 pr-1.5 transition-[background-color,box-shadow] duration-500 sm:pr-5", !open && "glass")}>
-            <LogoLink compact />
+    <header className="fixed inset-x-0 top-0 z-50 [view-transition-name:site-chrome]">
+      <motion.div animate={{ y: hidden && !reduce ? "-100%" : "0%" }} transition={{ duration: 0.5, ease }}>
+        {/* Utility bar */}
+        <div className={cn("on-dark hidden overflow-hidden bg-band text-[0.8rem] transition-[height] duration-500 lg:block", scrolled ? "h-0" : "h-9")}>
+          <div className="container-x flex h-9 items-center justify-between gap-6 text-muted">
+            <p className="flex items-center gap-2">
+              <MapPin className="h-3.5 w-3.5 text-cyan" aria-hidden />
+              {contact.address}, {contact.country}
+            </p>
+            <div className="flex items-center gap-6">
+              <a href={`mailto:${contact.email}`} className="flex items-center gap-2 transition-colors hover:text-cyan">
+                <Mail className="h-3.5 w-3.5 text-cyan" aria-hidden />
+                {contact.email}
+              </a>
+              <p className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 text-cyan" aria-hidden />
+                Mon–Fri · 9:00–18:00 WAT
+              </p>
+            </div>
           </div>
-          <span aria-hidden className={cn("hidden h-5 w-2 rounded-full bg-[var(--glass)] transition-opacity duration-500 lg:block", scrolled && "opacity-0")} />
         </div>
 
-        <nav aria-label="Primary" className="absolute left-1/2 hidden -translate-x-1/2 lg:block">
-          <ul className="glass flex items-center gap-0.5 rounded-full p-1.5" onMouseLeave={() => setHover(null)}>
-            {site.nav.map((item) => (
-              <li key={item.href} className="relative">
-                {lit === item.href && (
-                  <motion.span
-                    layoutId="nav-lit"
-                    aria-hidden
-                    className={cn("absolute inset-0 rounded-full", current === item.href && !hover ? "bg-fg/20" : "bg-fg/[0.07]")}
-                    transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                  />
-                )}
-                <Link
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  onMouseEnter={() => setHover(item.href)}
-                  onFocus={() => setHover(item.href)}
-                  onBlur={() => setHover(null)}
-                  className={cn(
-                    "relative z-10 block rounded-full px-4 py-2 text-[0.84rem] font-medium transition-colors duration-300",
-                    lit === item.href ? "text-fg" : "text-fg/75 hover:text-fg",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* Main bar */}
+        <div className={cn("border-b border-line bg-ink transition-shadow duration-500", scrolled && "shadow-[0_10px_30px_-20px_rgb(0_0_0/0.35)]")}>
+          <div className="container-x flex h-20 items-center justify-between gap-6">
+            <LogoLink compact />
 
-        <div className="flex items-center gap-2">
-          <Magnetic className="hidden sm:inline-block">
-            <Link href="/contact" className={cn(buttonClass("primary"), "py-3 pl-5 pr-2")}>
-              Start a project
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink/15 transition-transform duration-500 group-hover:rotate-45">
-                <ArrowUpRight className="h-4 w-4" aria-hidden />
-              </span>
-            </Link>
-          </Magnetic>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="glass relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-fg lg:hidden"
-          >
-            <span aria-hidden className="relative block h-3 w-5">
-              <span className={cn("absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ease-out", open ? "top-1/2 rotate-45" : "top-0")} />
-              <span className={cn("absolute left-0 h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ease-out", open ? "top-1/2 -rotate-45" : "top-full")} />
-            </span>
-          </button>
+            <nav aria-label="Primary" className="hidden lg:block">
+              <ul className="flex items-center gap-1">
+                {site.nav.map((item) => {
+                  const active = isActive(item.href);
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "group relative block px-3.5 py-2 text-[0.92rem] font-medium transition-colors duration-300 xl:px-4",
+                          active ? "text-fg" : "text-fg/70 hover:text-fg",
+                        )}
+                      >
+                        {item.label}
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "absolute inset-x-3.5 -bottom-0.5 h-[3px] origin-left rounded-full bg-cyan transition-transform duration-500 ease-out xl:inset-x-4",
+                            active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
+                          )}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="flex items-stretch gap-3">
+              <a href={wa} target="_blank" rel="noopener" className="group hidden items-center gap-3 pr-2 xl:flex">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line-strong transition-colors duration-300 group-hover:border-cyan group-hover:bg-cyan">
+                  <MessageCircle className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-xs text-muted">WhatsApp us</span>
+                  <span className="block text-sm font-bold">{contact.phone}</span>
+                </span>
+              </a>
+              <Link href="/contact" className={cn(buttonClass("primary"), "hidden sm:inline-flex")}>
+                Start a project
+              </Link>
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-controls="site-menu"
+                aria-label={open ? "Close menu" : "Open menu"}
+                className="flex w-12 cursor-pointer items-center justify-center rounded-md bg-cyan text-accent-ink transition-colors duration-300 hover:bg-fg hover:text-ink"
+              >
+                <GridGlyph open={open} />
+              </button>
+            </div>
+          </div>
         </div>
       </motion.div>
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            id="mobile-menu"
-            className="pointer-events-auto fixed inset-0 flex flex-col overflow-y-auto bg-indigo pb-8 pt-28 lg:hidden"
-            initial={reduce ? { opacity: 0 } : { clipPath: "circle(0% at calc(100% - 2.5rem) 3rem)" }}
-            animate={reduce ? { opacity: 1 } : { clipPath: "circle(150% at calc(100% - 2.5rem) 3rem)" }}
-            exit={reduce ? { opacity: 0 } : { clipPath: "circle(0% at calc(100% - 2.5rem) 3rem)" }}
-            transition={{ duration: 0.8, ease: [0.85, 0, 0.15, 1] }}
-          >
-            <div aria-hidden className="pointer-events-none absolute -bottom-[30vw] -right-[30vw] h-[90vw] w-[90vw] rounded-full border border-line" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-[15vw] -right-[15vw] h-[60vw] w-[60vw] rounded-full border border-line" />
-            <nav aria-label="Mobile" className="container-x flex-1">
-              <ul>
-                {[{ label: "Home", href: "/" }, ...site.nav, { label: "Contact", href: "/contact" }].map((item, i) => (
-                  <li key={item.href} className="overflow-hidden border-b border-line">
-                    <motion.div initial={{ y: "100%" }} animate={{ y: "0%" }} transition={{ duration: 0.7, ease, delay: 0.25 + i * 0.05 }}>
-                      <Link
-                        href={item.href}
-                        aria-current={pathname === item.href ? "page" : undefined}
-                        className={cn("flex items-baseline gap-4 py-4 font-display text-[2.5rem] font-medium leading-none tracking-[-0.04em]", pathname === item.href ? "text-cyan" : "text-fg")}
-                      >
-                        <span className="font-mono text-xs font-normal tracking-normal text-muted">{String(i + 1).padStart(2, "0")}</span>
-                        {item.label}
-                      </Link>
-                    </motion.div>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <motion.div className="container-x mt-10 flex items-end justify-between gap-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
-              <LagosClock />
-              <Link href="/contact" className={cn(buttonClass("primary"))}>
-                Start a project
-              </Link>
+          <>
+            <motion.button
+              type="button"
+              aria-label="Close menu"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 cursor-default bg-black/50 backdrop-blur-[2px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+            />
+            <motion.div
+              id="site-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
+              className="on-dark fixed inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-band px-7 pb-8 pt-6 md:px-10"
+              initial={reduce ? { opacity: 0 } : { x: "100%" }}
+              animate={reduce ? { opacity: 1 } : { x: "0%" }}
+              exit={reduce ? { opacity: 0 } : { x: "100%" }}
+              transition={{ duration: 0.6, ease }}
+            >
+              <div className="flex items-center justify-between">
+                <LogoLink />
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md bg-cyan text-accent-ink transition-colors hover:bg-white"
+                >
+                  <X className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
+
+              <nav aria-label="Site" className="mt-12">
+                <ul>
+                  {[{ label: "Home", href: "/" }, ...site.nav, { label: "Contact", href: "/contact" }].map((item, i) => {
+                    const active = item.href === "/" ? pathname === "/" : isActive(item.href);
+                    return (
+                      <li key={item.href} className="overflow-hidden border-b border-line">
+                        <motion.div initial={{ y: "100%" }} animate={{ y: "0%" }} transition={{ duration: 0.6, ease, delay: 0.15 + i * 0.04 }}>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? "page" : undefined}
+                            className={cn(
+                              "group flex items-center justify-between py-4 font-display text-[1.75rem] font-medium leading-none tracking-[-0.01em] transition-colors",
+                              active ? "text-cyan" : "text-fg hover:text-cyan",
+                            )}
+                          >
+                            {item.label}
+                            <ArrowRight className="h-5 w-5 -translate-x-2 opacity-0 transition-[transform,opacity] duration-300 group-hover:translate-x-0 group-hover:opacity-100" aria-hidden />
+                          </Link>
+                        </motion.div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              <motion.div className="mt-auto space-y-5 pt-12" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}>
+                <p className="hud-label">Get in touch</p>
+                <a href={`mailto:${contact.email}`} className="flex items-center gap-3 text-muted transition-colors hover:text-fg [overflow-wrap:anywhere]">
+                  <Mail className="h-4 w-4 shrink-0 text-cyan" aria-hidden />
+                  {contact.email}
+                </a>
+                <a href={wa} target="_blank" rel="noopener" className="flex items-center gap-3 text-muted transition-colors hover:text-fg">
+                  <MessageCircle className="h-4 w-4 shrink-0 text-cyan" aria-hidden />
+                  {contact.phone} (WhatsApp)
+                </a>
+                <p className="flex items-center gap-3 text-muted">
+                  <MapPin className="h-4 w-4 shrink-0 text-cyan" aria-hidden />
+                  {contact.address}, {contact.country}
+                </p>
+                <div className="flex items-end justify-between gap-4 pt-4">
+                  <LagosClock />
+                  <Link href="/contact" className={buttonClass("accent")}>
+                    Start a project
+                  </Link>
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

@@ -13,17 +13,16 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <JsonLd data={organizationJsonLd(settings)} />
-      <a href="#main" className="sr-only z-[100] rounded-md bg-cyan px-4 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main" className="sr-only z-[100] rounded-md bg-cyan px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader contact={{ email: settings.email, phone: settings.phone, address: settings.address, country: settings.country }} />
       <main id="main" className="relative">
         {children}
       </main>
       <SiteFooter />
       <ScrollRing />
       <IrisTracker />
-      <div aria-hidden className="orbit-grain" />
       <Suspense fallback={null}>
         <PageTracker />
       </Suspense>

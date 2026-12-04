@@ -7,11 +7,11 @@ export function Wordmark() {
   const reduce = useReducedMotion();
   const letters = "Circle of Three".split("");
   return (
-    <p aria-hidden className="flex select-none justify-center overflow-hidden whitespace-nowrap font-display text-[clamp(3.25rem,14.2vw,15rem)] font-normal leading-[0.85] tracking-[-0.06em]">
+    <p aria-hidden className="flex select-none justify-center overflow-hidden whitespace-nowrap font-display text-[clamp(3.25rem,13vw,13rem)] font-bold leading-[0.85] tracking-[-0.04em]">
       {letters.map((l, i) => (
         <motion.span
           key={i}
-          className="text-orbit inline-block pb-[0.12em]"
+          className="inline-block pb-[0.12em] text-white/[0.07]"
           initial={reduce ? false : { y: "100%", opacity: 0 }}
           whileInView={{ y: "0%", opacity: 1 }}
           viewport={{ once: true, margin: "0px 0px -5% 0px" }}

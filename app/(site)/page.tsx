@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { Quote } from "lucide-react";
 import { Hero } from "@/components/home/hero";
-import { Manifesto } from "@/components/home/manifesto";
-import { Pillars } from "@/components/home/pillars";
+import { WhyChoose } from "@/components/home/why-choose";
+import { StudioIntro } from "@/components/home/studio-intro";
 import { ServicesGrid } from "@/components/home/services-grid";
-import { StackedWork } from "@/components/home/stacked-work";
-import { Stats } from "@/components/home/stats";
+import { MarqueeBand } from "@/components/home/marquee-band";
+import { WorkList } from "@/components/home/work-list";
 import { Process } from "@/components/home/process";
 import { ImageBand } from "@/components/home/image-band";
 import { Reveal } from "@/components/motion/reveal";
-import { GlowCard } from "@/components/motion/glow-card";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PostCard } from "@/components/site/post-card";
 import { CtaSection } from "@/components/site/cta-section";
@@ -35,87 +35,78 @@ const initials = (name: string) =>
 
 export default async function HomePage() {
   const [services, projects, posts, settings, testimonials] = await Promise.all([getServices(), getProjects(), getPosts(), getSettings(), getTestimonials()]);
-  const featured = projects.filter((p) => p.featured).slice(0, 4);
-  const showcase = featured.length ? featured : projects.slice(0, 4);
+  const featured = projects.filter((p) => p.featured).slice(0, 5);
+  const showcase = featured.length ? featured : projects.slice(0, 5);
 
   return (
     <PageTransition>
-      <Hero services={services} />
-      <Manifesto />
-      <Pillars />
+      <Hero />
+      <WhyChoose />
+      <StudioIntro stats={settings.stats} />
       <ServicesGrid services={services} />
+      <MarqueeBand words={["Design", "Engineering", "Intelligence", ...services.map((s) => s.title)]} />
+      <Process />
 
-      <section className="section-y" aria-labelledby="work-heading">
-        <div className="container-x">
-          <div className="mb-16 flex flex-col justify-between gap-8 md:mb-24 md:flex-row md:items-end">
+      {showcase.length > 0 && (
+        <section className="section-y" aria-labelledby="work-heading">
+          <div className="container-x">
+            <div className="mb-12 flex flex-col justify-between gap-8 md:mb-16 md:flex-row md:items-end">
+              <SectionHeading
+                id="work-heading"
+                label="Selected work"
+                title={
+                  <>
+                    Products we&apos;ve shipped, <span className="text-highlight">live and in use</span>
+                  </>
+                }
+              />
+              <ButtonLink href="/portfolio" variant="ghost" className="shrink-0 self-start md:self-auto">
+                View all projects
+              </ButtonLink>
+            </div>
+            <WorkList projects={showcase} />
+          </div>
+        </section>
+      )}
+
+      <ImageBand />
+
+      {testimonials.length > 0 && (
+        <section className="section-y bg-indigo" aria-labelledby="testimonials-heading">
+          <div className="container-x">
             <SectionHeading
-              id="work-heading"
-              index="03"
-              label="Selected work"
+              id="testimonials-heading"
+              align="center"
+              label="Testimonials"
               title={
                 <>
-                  Products we&apos;ve shipped. <span className="text-highlight">Live and in use today.</span>
+                  What our <span className="text-highlight">clients say</span>
                 </>
               }
             />
-            <ButtonLink href="/portfolio" variant="ghost" className="shrink-0 self-start md:self-auto">
-              View all projects
-            </ButtonLink>
-          </div>
-          <StackedWork projects={showcase} />
-        </div>
-      </section>
-
-      <Stats stats={settings.stats} />
-      <ImageBand />
-      <Process />
-
-      {testimonials.length > 0 && (
-        <section className="section-y relative overflow-hidden" aria-labelledby="testimonials-heading">
-          <div className="container-x">
-            <h2 id="testimonials-heading" className="hud-label">
-              <span className="text-cyan">06</span>What our clients say
-            </h2>
-            <Reveal>
-              <figure className="mt-12 max-w-6xl">
-                <blockquote className="font-display text-[clamp(2rem,4.6vw,4.25rem)] font-light leading-[1.1] tracking-[-0.035em]">
-                  <span aria-hidden className="mr-2 text-cyan">&ldquo;</span>
-                  {testimonials[0].quote}
-                  <span aria-hidden className="ml-1 text-cyan">&rdquo;</span>
-                </blockquote>
-                <figcaption className="mt-12 flex items-center gap-4">
-                  <span className="bg-orbit flex h-14 w-14 items-center justify-center rounded-full font-display text-base font-medium text-accent-ink">{initials(testimonials[0].author)}</span>
-                  <span>
-                    <span className="block font-display text-lg font-medium tracking-[-0.02em]">{testimonials[0].author}</span>
-                    <span className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
-                      {testimonials[0].role}, {testimonials[0].company}
-                    </span>
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-            {testimonials.length > 1 && (
-              <div className="mt-20 grid gap-5 md:grid-cols-2">
-                {testimonials.slice(1).map((t, i) => (
-                  <Reveal key={t.id} delay={i * 0.08} className="h-full">
-                    <GlowCard className="h-full">
-                      <figure className="flex h-full flex-col p-8 md:p-10">
-                        <blockquote className="flex-1 text-lg leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
-                        <figcaption className="mt-8 flex items-center gap-3 text-sm">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-circuit font-semibold text-cyan">{initials(t.author)}</span>
-                          <span>
-                            <span className="block font-semibold">{t.author}</span>
-                            <span className="text-muted">
-                              {t.role}, {t.company}
-                            </span>
+            <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {testimonials.map((t, i) => (
+                <li key={t.id}>
+                  <Reveal delay={(i % 3) * 0.08} className="h-full">
+                    <figure className="card-shadow relative flex h-full flex-col rounded-md bg-surface p-7 md:p-9">
+                      <span className="icon-tile h-12 w-12">
+                        <Quote className="h-5 w-5 fill-current" aria-hidden />
+                      </span>
+                      <blockquote className="mt-6 flex-1 text-[1.05rem] leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
+                      <figcaption className="mt-8 flex items-center gap-3 border-t border-line pt-6 text-sm">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-fg font-display font-semibold text-cyan">{initials(t.author)}</span>
+                        <span>
+                          <span className="block font-display text-base font-semibold">{t.author}</span>
+                          <span className="text-muted">
+                            {t.role}, {t.company}
                           </span>
-                        </figcaption>
-                      </figure>
-                    </GlowCard>
+                        </span>
+                      </figcaption>
+                    </figure>
                   </Reveal>
-                ))}
-              </div>
-            )}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -123,19 +114,29 @@ export default async function HomePage() {
       {posts.length > 0 && (
         <section className="section-y" aria-labelledby="insights-heading">
           <div className="container-x">
-            <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <SectionHeading id="insights-heading" index="07" label="Insights" title={<>Latest thinking <span className="text-highlight">from our team.</span></>} />
+            <div className="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <SectionHeading
+                id="insights-heading"
+                label="Insights"
+                title={
+                  <>
+                    Latest news <span className="text-highlight">&amp; updates</span>
+                  </>
+                }
+              />
               <ButtonLink href="/blog" variant="ghost" className="shrink-0 self-start md:self-auto">
                 Read the blog
               </ButtonLink>
             </div>
-            <div className="grid gap-x-8 gap-y-14 md:grid-cols-3">
+            <ul className="grid gap-6 md:grid-cols-3">
               {posts.slice(0, 3).map((post, i) => (
-                <Reveal key={post.slug} delay={i * 0.08}>
-                  <PostCard post={post} />
-                </Reveal>
+                <li key={post.slug}>
+                  <Reveal delay={i * 0.08} className="h-full">
+                    <PostCard post={post} />
+                  </Reveal>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </section>
       )}

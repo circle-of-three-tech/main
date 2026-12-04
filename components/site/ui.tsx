@@ -1,10 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RiseText } from "@/components/motion/rise-text";
-import type { Photo } from "@/lib/photos";
-import { ExpandFrame } from "@/components/motion/expand-frame";
+import { photo, type Photo } from "@/lib/photos";
 import { MaskReveal } from "@/components/motion/mask-text";
 import { Reveal } from "@/components/motion/reveal";
 import { Scramble } from "@/components/motion/scramble";
@@ -13,7 +13,7 @@ import { Scramble } from "@/components/motion/scramble";
 export function SectionLabel({ index, children, className }: { index?: string; children: ReactNode; className?: string }) {
   return (
     <p className={cn("hud-label", className)}>
-      {index && <span className="text-cyan">{index}</span>}
+      {index && <span className="text-signal">{index}</span>}
       {typeof children === "string" ? <Scramble text={children} /> : children}
     </p>
   );
@@ -46,10 +46,10 @@ export function SectionHeading({
           </SectionLabel>
         </Reveal>
       )}
-      <MaskReveal id={id} lines={[<Fragment key="title">{title}</Fragment>]} className="mt-5 font-display text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[0.98] tracking-[-0.045em]" />
+      <MaskReveal id={id} lines={[<Fragment key="title">{title}</Fragment>]} className="mt-4 font-display text-[clamp(2rem,4.2vw,3.4rem)] font-normal leading-[1.08] tracking-[-0.02em]" />
       {lead && (
         <Reveal delay={0.15}>
-          <p className={cn("mt-6 max-w-xl text-lg leading-relaxed text-muted", align === "center" && "mx-auto")}>{lead}</p>
+          <p className={cn("mt-5 max-w-xl text-[1.05rem] leading-relaxed text-muted", align === "center" && "mx-auto")}>{lead}</p>
         </Reveal>
       )}
     </div>
@@ -59,38 +59,33 @@ export function SectionHeading({
 type ButtonVariant = "primary" | "accent" | "ghost" | "light";
 type ButtonLinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; cursor?: string; arrow?: boolean };
 
+/**
+ * Squared buttons: `primary` black (turns yellow on hover), `accent` yellow (turns black), `ghost` hairline outline,
+ * `light` white for dark photos.
+ */
 export const buttonClass = (variant: ButtonVariant = "primary") =>
   cn(
-    "group relative inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold tracking-[-0.005em] transition-[background-color,border-color,box-shadow,color] duration-300 ease-out",
-    variant === "primary" && "btn-shine bg-fg text-ink hover:shadow-[0_14px_30px_-14px_var(--shadow)]",
-    variant === "accent" && "btn-shine bg-cyan text-accent-ink hover:bg-cyan-strong hover:shadow-[0_14px_30px_-12px_var(--glow)]",
+    "group relative inline-flex items-center justify-center gap-2.5 rounded-md px-6 py-3.5 text-sm font-semibold tracking-[0.005em] transition-[background-color,border-color,box-shadow,color] duration-300 ease-out",
+    variant === "primary" && "btn-shine bg-fg text-ink hover:bg-cyan hover:text-accent-ink",
+    variant === "accent" && "btn-shine bg-cyan text-accent-ink hover:bg-fg hover:text-ink",
     variant === "ghost" && "border border-line-strong bg-transparent text-fg hover:border-fg hover:bg-fg hover:text-ink",
-    variant === "light" && "bg-fg text-ink hover:bg-white",
+    variant === "light" && "border border-white/70 bg-transparent text-white hover:border-white hover:bg-white hover:text-[#111]",
   );
 
-/** Pill link; the arrow sits in a small disc that rotates to point forward on hover. */
+/** Button link; the arrow nudges forward on hover. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function ButtonLink({ variant = "primary", className, children, cursor, arrow = true, ...props }: ButtonLinkProps) {
   return (
-    <Link {...props} className={cn(buttonClass(variant), arrow && "pr-2", className)}>
+    <Link {...props} className={cn(buttonClass(variant), className)}>
       <span>{children}</span>
-      {arrow && (
-        <span
-          className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-500 ease-out group-hover:rotate-45",
-            variant === "ghost" ? "bg-fg/10 group-hover:bg-ink/15" : "bg-ink/15",
-          )}
-        >
-          <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </span>
-      )}
+      {arrow && <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1" aria-hidden />}
     </Link>
   );
 }
 
 /**
- * Shared hero for inner pages: monospaced label, a large masked-rise title, the intro beside it, then `image` in a frame
- * that opens out towards full-bleed on scroll.
+ * Shared hero for inner pages: a dark photo banner under the header with the label, a bold title, the intro and a
+ * breadcrumb trail, and a yellow corner block.
  */
 export function PageHero({
   label,
@@ -107,23 +102,39 @@ export function PageHero({
   image?: Photo;
   children?: ReactNode;
 }) {
+  const bg = image ?? photo("workspace");
   return (
-    <section className={cn("relative overflow-hidden pt-36 md:pt-48", image ? "pb-6" : "pb-16 md:pb-24")}>
-      <div aria-hidden className="pointer-events-none absolute -right-[20vw] -top-[30vw] -z-10 h-[70vw] w-[70vw] rounded-full border border-line" />
-      <div aria-hidden className="pointer-events-none absolute -right-[10vw] -top-[20vw] -z-10 h-[50vw] w-[50vw] rounded-full border border-line" />
+    <section className="on-photo relative isolate overflow-hidden bg-band pb-16 pt-[calc(var(--header-h)+4rem)] md:pb-24 md:pt-[calc(var(--header-h)+6rem)]">
+      <Image src={bg.src} alt="" fill priority placeholder="blur" sizes="100vw" className="ken-burns-slow -z-20 object-cover" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-black/90 via-black/70 to-black/40" />
+      <div aria-hidden className="absolute bottom-0 right-0 -z-10 hidden h-24 w-24 bg-cyan md:block lg:h-32 lg:w-32" />
       <div className="container-x">
-        <p className="hud-label hero-fade">{label}</p>
+        <nav aria-label="Breadcrumb" className="hero-fade">
+          <ol className="flex items-center gap-2 text-sm text-muted">
+            <li>
+              <Link href="/" className="transition-colors hover:text-signal">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </li>
+            <li aria-current="page" className="font-semibold text-signal">
+              {label}
+            </li>
+          </ol>
+        </nav>
         <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
           <RiseText
             text={title}
             highlight={highlight}
-            className="font-display text-[clamp(2.75rem,7.4vw,7rem)] font-light leading-[0.95] tracking-[-0.05em] lg:col-span-8"
+            className="font-display text-[clamp(2.5rem,6vw,5.25rem)] font-light leading-[1.02] tracking-[-0.03em] lg:col-span-8"
             delay={0.1}
           />
           {(intro || children) && (
-            <div className="lg:col-span-4 lg:pb-3">
+            <div className="lg:col-span-4 lg:pb-2">
               {intro && (
-                <p className="hero-fade text-lg leading-relaxed text-muted" style={{ animationDelay: "0.45s" }}>
+                <p className="hero-fade border-l-[3px] border-cyan pl-5 text-lg leading-relaxed text-muted" style={{ animationDelay: "0.45s" }}>
                   {intro}
                 </p>
               )}
@@ -136,11 +147,6 @@ export function PageHero({
           )}
         </div>
       </div>
-      {image && (
-        <div className="hero-fade mt-14 px-2 md:mt-20 md:px-4" style={{ animationDelay: "0.3s" }}>
-          <ExpandFrame src={image.src} alt={image.alt} priority sizes="100vw" className="aspect-[16/11] sm:aspect-[16/8] lg:aspect-[21/9]" />
-        </div>
-      )}
     </section>
   );
 }

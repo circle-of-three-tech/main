@@ -64,11 +64,11 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
       <section className="container-x section-y grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
           <SectionLabel>Overview</SectionLabel>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.06] tracking-[-0.04em]">{service.title} by Circle of Three Technologies</h2>
+          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.02em]">{service.title} by Circle of Three Technologies</h2>
           <div className="prose-co3 mt-6" dangerouslySetInnerHTML={{ __html: sanitize(service.content) }} />
         </div>
         <aside className="lg:col-span-5">
-          <div className="rounded-[28px] bg-indigo p-7 md:rounded-[32px] md:p-9 lg:sticky lg:top-28">
+          <div className="rounded-md bg-indigo p-7 md:rounded-md md:p-9 lg:sticky lg:top-28">
             <p className="font-display text-xl font-bold tracking-[-0.02em]">What you get</p>
             <ul className="mt-5 space-y-3.5">
               {service.deliverables.map((d, i) => (
